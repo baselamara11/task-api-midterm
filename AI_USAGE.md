@@ -47,13 +47,17 @@ machine. The commit carries a `Co-Authored-By: Claude` trailer, so its share is 
 | `tests/test_tasks_api.py` | Drafted 3 new tests from `docs/API_SPEC.md` for gaps the existing suite did not cover: the full status lifecycle (`todo` → `in_progress` → `done` → `todo`, `in_progress` was never tested before), `PATCH` without a `status` field → 422 with the stored status unchanged, and `DELETE` of one task leaving the other tasks intact and still ordered by id | `python -m pytest -v` in a fresh local `.venv` (Python 3.13, `requirements-dev.txt`): 16 passed. `python -m ruff check .`: "All checks passed!" CI on the PR runs the same checks on Python 3.12 |
 | `README.md` | Updated the test counts (13 → 16 total, 11 → 14 contract tests). Added one Troubleshooting row for PowerShell refusing to run `Activate.ps1` | Read the rendered diff. The Troubleshooting fix (`Set-ExecutionPolicy -Scope Process`) only affects the current terminal |
 | This section | Drafted the text | I read it and corrected anything I would not say myself |
-| Branch, commit, push, PR | Ran the git commands and opened the PR as me (author) | PR page on GitHub |
+| Branch, commit, push | Ran the git commands. I opened the PRs on GitHub myself | PR pages on GitHub |
+| `evidence/MIDTERM_EVIDENCE.md` E1 (PR #6 and the follow-up from `docs/e1-pr4-m9`), `docs/ENGINEERING_DECISIONS.md` test counts | Drafted the text from the GitHub API (PR dates, mergers, reviews, CI runs) and `git log --graph` | Every date, sha and run URL was read back from GitHub. baselamara11 reviewed PR #6 and found the missing PR #4, which the follow-up fixes |
+| E1 screenshots (`E1_pr1/4/5/6_*.png`) | Captured the public PR pages with headless Chrome and cropped the empty bottom | Each image was opened and checked: it shows author, reviewers, checks and who merged |
+| M9 re-check on `main` | Wrote and ran a script that clones `main` into an empty folder, follows the README steps and logs every command with a timestamp. Opened a real PowerShell console in the clone to take the two M9 screenshots | `logs/M9_clean_clone_main.txt` (16 passed, Ruff clean, Compose persistence). The random `.env` password was checked not to appear in the log. Test stack removed with `down -v` afterwards |
 
 ### What AI did **not** do
 
 - It did not change the API's business logic (`app/` is untouched).
 - It did not review, approve or merge any PR, and did not push to `main` or force-push. My PR is reviewed and merged by my partner (baselamara11).
-- It did not commit `.env`, `.venv` or any secret. Only `tests/test_tasks_api.py`, `README.md` and `AI_USAGE.md` were staged.
+- It did not commit `.env`, `.venv` or any secret. Each commit stages only the files it changes, listed by name.
+- It did not create the `midterm-v2` tag.
 
 ### What I check myself before submitting / the defense
 

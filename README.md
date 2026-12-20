@@ -129,6 +129,7 @@ live on `experiment/*` branches as Draft PRs and are never merged.
 | Tasks disappeared after restart | `down -v` was used (volume deleted), or the volume name/project directory changed |
 | `404` on `PATCH`/`DELETE` | That id doesn't exist. Check ids with `GET /tasks` |
 | CI didn't run on my branch | Open a PR to `main`; the workflow runs only for PRs to / pushes on `main` |
+| Git Bash: `error getting credentials - err: exec: "docker-credential-desktop": executable file not found in %PATH%` | Docker Desktop's `resources\bin` folder is not on the shell's `PATH`. Open a new terminal after installing Docker Desktop, or add that folder to `PATH` (`where docker` in PowerShell shows it) |
 | `docker` pull fails with `no such host` | Network/DNS issue reaching Docker Hub. Retry; check proxy/VPN |
 | PowerShell: `Activate.ps1 cannot be loaded because running scripts is disabled` | Allow scripts for this terminal only: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned`, then activate again |
 | Windows: `python` opens the Microsoft Store | Use `py -3 -m venv .venv` or install Python from python.org |

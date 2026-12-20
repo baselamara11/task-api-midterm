@@ -14,7 +14,7 @@ Raw terminal transcripts (real output, captured with timestamps and the project 
 
 | Evidence | Link / screenshot | Date | Student | What does it prove? |
 |---|---|---|---|---|
-| E1 PR + review | PR #1 https://github.com/baselamara11/task-api-midterm/pull/1 · PR #5 https://github.com/baselamara11/task-api-midterm/pull/5 · follow-up PR from `docs/evidence-e1` · `screenshots/E1_pr1_review_merged.png`, `screenshots/E1_pr2_review_merged.png` (to be captured) | 2026-12-20 / 2026-12-21 | baselamara11 (author #1), AmaraHosen (author #5 and the follow-up) | Different authors, green CI, the partner merged. #1 and #5 were merged without a review comment; the follow-up PR carries the review before merge |
+| E1 PR + review | PR [#1](https://github.com/baselamara11/task-api-midterm/pull/1), [#4](https://github.com/baselamara11/task-api-midterm/pull/4), [#5](https://github.com/baselamara11/task-api-midterm/pull/5), [#6](https://github.com/baselamara11/task-api-midterm/pull/6) · `screenshots/E1_pr1_merged.png`, `screenshots/E1_pr4_merged.png`, `screenshots/E1_pr5_merged.png`, `screenshots/E1_pr6_review_merged.png` | 2026-12-20 | baselamara11 (author #1, #4), AmaraHosen (author #5, #6) | Different authors, green CI, the partner merged. #1, #4 and #5 were merged without a review comment; **#6 has a written review and approval before the merge** |
 | E2 Local tests | [`logs/E2_local_pytest_ruff.txt`](logs/E2_local_pytest_ruff.txt) · `screenshots/E2_local_pytest_ruff.png` | 2026-12-20 | baselamara11 | 13 tests pass (11 new), Ruff clean |
 | E3 Failed CI | F1 https://github.com/baselamara11/task-api-midterm/actions/runs/50674244460 · F2 https://github.com/baselamara11/task-api-midterm/actions/runs/50674284315 · `screenshots/E3_F1_red_ci.png`, `screenshots/E3_F2_red_ci.png` | 2026-12-20 | baselamara11 | CI catches a behaviour change (tests) and a broken Dockerfile (build) |
 | E4 Fixed green CI | F1 fix https://github.com/baselamara11/task-api-midterm/actions/runs/50678165084 · F2 fix https://github.com/baselamara11/task-api-midterm/actions/runs/50678254065 · `screenshots/E4_F1_green_ci.png`, `screenshots/E4_F2_green_ci.png` | 2026-12-20 | baselamara11 | Each fix commit turns CI green |
@@ -25,26 +25,39 @@ Raw terminal transcripts (real output, captured with timestamps and the project 
 
 ## E1 – Pull Requests with mutual review and merge
 
-**PR #1: API tests, Dockerfile and CI** (author: baselamara11 → reviewer/merger: AmaraHosen)
-- **Date / Student:** 2026-12-20 20:02 UTC opened by baselamara11 · merged 2026-12-20 22:47 UTC by AmaraHosen
+**PR #1: API tests, Dockerfile and CI** (author: baselamara11 → merger: AmaraHosen)
+- **Date / Student:** 2026-12-20 20:02 UTC opened by baselamara11 · marked merged 2026-12-20 22:47:40 UTC, merger shown as AmaraHosen
 - **Link:** https://github.com/baselamara11/task-api-midterm/pull/1 · CI run (green): https://github.com/baselamara11/task-api-midterm/actions/runs/50673240815
-- **Result:** Merged by AmaraHosen after green CI (`merged by AmaraHosen` on the PR page). **No review comment or approval was left before the merge.** See the follow-up PR below for a review done before merging.
+- **Result:** PR #1 has **no merge commit of its own**. PR #4 (below), whose branch already contained PR #1's three commits, was merged first, at 22:47:39 UTC. Because `65471b4` (PR #1's head) was then already on `main`, GitHub marked PR #1 as merged one second later and credits the merge to AmaraHosen. **No review comment or approval was left.** See PR #6 for a review done before merging.
 - **Root cause:** Not a failure. The rule is "no self-approval or self-merge": the author is not the reviewer or the merger.
-- **Fix:** None needed for the code. The missing review is made up for on the follow-up PR.
-- **Verification:** The PR page shows author `baselamara11`, the green `CI / build-and-test` check and "AmaraHosen merged commit …". Screenshot `screenshots/E1_pr1_review_merged.png` (to be captured).
+- **Fix:** None needed for the code. The missing review is made up for on PR #6.
+- **Verification:** The PR page shows author `baselamara11`, "Reviewers: No reviews", the green check and "AmaraHosen merged commit `65471b4`". `git log --graph` shows `65471b4` only inside the PR #4 merge `08cb762`. Screenshot `screenshots/E1_pr1_merged.png`.
+
+**PR #4: Add Docker Compose with PostgreSQL, docs and evidence** (author: baselamara11 → merger: AmaraHosen)
+- **Date / Student:** 2026-12-20 20:16 UTC opened by baselamara11 · merged 2026-12-20 22:47:39 UTC by AmaraHosen as `08cb762`
+- **Link:** https://github.com/baselamara11/task-api-midterm/pull/4 · CI run (green): https://github.com/baselamara11/task-api-midterm/actions/runs/50679175320
+- **Result:** Merged after green CI. The branch was based on `feature/api-tests`, so this one merge brought PR #1's commits and the Compose/docs/evidence commits onto `main` (8 commits). **No review comment or approval was left before the merge.**
+- **Root cause:** Not a failure. The PR description asked for PR #1 to be merged first; PR #4 was merged first instead, which is why PR #1 has no separate merge commit.
+- **Fix:** None needed for the code. The missing review is made up for on PR #6.
+- **Verification:** The PR page shows author `baselamara11`, "Reviewers: No reviews", the green check and "AmaraHosen merged commit `08cb762`". Screenshot `screenshots/E1_pr4_merged.png`.
 
 **PR #5: Add status-lifecycle, PATCH and DELETE tests; update README and AI_USAGE.md** (author: AmaraHosen → merger: baselamara11)
 - **Date / Student:** 2026-12-20 23:27 UTC opened by AmaraHosen · merged 2026-12-20 23:30 UTC by baselamara11
 - **Link:** https://github.com/baselamara11/task-api-midterm/pull/5 · CI run (green): https://github.com/baselamara11/task-api-midterm/actions/runs/50694753380 · `main` after merge (green): https://github.com/baselamara11/task-api-midterm/actions/runs/50695048921
 - **Result:** 3 new tests (status lifecycle incl. `in_progress`, `PATCH` without `status` → 422, `DELETE` leaves other tasks intact), README test counts and a troubleshooting row, AmaraHosen's section in `AI_USAGE.md`. Locally `16 passed`, Ruff clean. Merged by baselamara11 after green CI. **No review comment or approval was left before the merge.**
 - **Root cause:** Not a failure; roles swapped relative to PR #1.
-- **Fix:** None needed for the code. The missing review is made up for on the follow-up PR.
-- **Verification:** The PR page shows author `AmaraHosen`, the green check and "baselamara11 merged commit `fa3338e`". Screenshot `screenshots/E1_pr2_review_merged.png` (to be captured).
+- **Fix:** None needed for the code. The missing review is made up for on PR #6.
+- **Verification:** The PR page shows author `AmaraHosen`, "Reviewers: No reviews", the green check and "baselamara11 merged commit `fa3338e`". Screenshot `screenshots/E1_pr5_merged.png`.
 
-**Follow-up PR from `docs/evidence-e1`: fill in E1 evidence** (author: AmaraHosen → reviewer/merger: baselamara11)
-- **Date / Student:** 2026-12-21 opened by AmaraHosen · reviewed and merged by baselamara11
-- **Why:** PR #1 and PR #5 were merged without a written review. This PR is reviewed the way the team workflow requires: the partner reads the diff, leaves a review comment and approves, and only then merges after green CI.
-- **Verification:** The PR page shows author `AmaraHosen`, baselamara11's review comment and approval dated before the merge, the green check, and "baselamara11 merged". The review comment is quoted in the PR itself.
+**PR #6: Fill in E1 evidence for PR #1 and PR #5; update test counts** (author: AmaraHosen → reviewer/merger: baselamara11)
+- **Date / Student:** 2026-12-20 opened by AmaraHosen · **reviewed and approved 23:46:16 UTC**, merged 23:46:40 UTC by baselamara11 as `48a7e0b`
+- **Link:** https://github.com/baselamara11/task-api-midterm/pull/6 · CI run (green): https://github.com/baselamara11/task-api-midterm/actions/runs/50695825999
+- **Result:** A real review before the merge. baselamara11 checked the E1 dates and CI runs against GitHub, re-ran `pytest` (`16 passed`) and `ruff` locally on `bf49555`, and left two line comments:
+  - an accuracy point: PR #1 has no merge commit of its own, because PR #4 was merged first, and PR #4 is missing from E1;
+  - a confirmation of his "Division of responsibility" row, explaining each of the three PR #5 tests.
+- **Root cause:** PR #1, #4 and #5 were merged without a written review. PR #6 is the first PR reviewed the way the team workflow requires.
+- **Fix:** The accuracy point is fixed in the follow-up PR from `docs/e1-pr4-m9` (PR #1 entry corrected, PR #4 entry added).
+- **Verification:** The PR page shows author `AmaraHosen`, "baselamara11 approved these changes", the review text and both line comments, then "baselamara11 merged commit `48a7e0b`", 1 check passed. Screenshot `screenshots/E1_pr6_review_merged.png`.
 
 ## E2 – Local tests and lint
 
@@ -250,7 +263,14 @@ HTTP/1.1 200 OK
 - **Command:** `git clone -b feature/compose-postgres https://github.com/baselamara11/task-api-midterm.git` into an empty folder, then only the README steps: venv → `pip install -r requirements-dev.txt` → `pytest` → `ruff check .` → `docker build` → `cp .env.example .env` → `docker compose up -d --build` → POST → `down` → `up -d` → GET.
 - **Result:** `13 passed`. `All checks passed!` The image built. `api Up`, `db Up (healthy)`. "Persist me" was returned after `down`/`up`.
 - **Root cause / Fix:** No README gaps found. The throwaway stack was then removed with `docker compose down -v` (test volume only).
-- **Verification:** Repeat on `main` after all PRs are merged, before tagging `midterm-v2`: `<date / student>`.
+- **Verification:** Repeated on `main` after PR #6 was merged (below).
+
+**M9 re-check on `main`**
+- **Date / Student:** 2026-12-21 01:52–01:57 (local time) / AmaraHosen
+- **Command:** `git clone https://github.com/baselamara11/task-api-midterm.git task-api-m9` (default branch `main`, HEAD `48a7e0b`) into an empty folder, then only the README steps: venv (Python 3.13) → `pip install -r requirements-dev.txt` → `pytest -v` → `ruff check .` → `docker build` → `cp .env.example .env` (random `POSTGRES_PASSWORD`, not logged) → `docker compose up -d --build` → POST → GET → `down` (no `-v`) → `up -d` → GET.
+- **Result:** `16 passed`. `All checks passed!` The image built. `api Up`, `db Up (healthy)`. "Persist me (M9 on main)" was still returned after `down`/`up`, and again after a second `down`/`up` shown in the screenshot.
+- **Root cause / Fix:** No README gap in the steps themselves. One environment problem on the first attempt: from Git Bash, `docker compose up` failed pulling `postgres:16` with `error getting credentials - err: exec: "docker-credential-desktop": executable file not found in %PATH%`. Docker Desktop's `resources\bin` folder was not on Git Bash's `PATH`. After adding it, the run was repeated from a fresh clone; the transcript is from that clean run. A Troubleshooting row was added to the README. The test stack was then removed with `docker compose down -v` (test volume `task-api-m9_pgdata` only).
+- **Verification:** Transcript [`logs/M9_clean_clone_main.txt`](logs/M9_clean_clone_main.txt). Screenshots `screenshots/M9_1_tests_lint.png` (clone HEAD, `.env` ignored, 16 passed, Ruff clean) and `screenshots/M9_2_compose_persistence.png` (live `down` → volume kept → `up -d` → task still there), taken from a real PowerShell console in the clone folder.
 
 ---
 
@@ -259,4 +279,4 @@ HTTP/1.1 200 OK
 | Student | Branch / PR | Main contribution | Partner's component I can explain |
 |---|---|---|---|
 | baselamara11 | `feature/api-tests` (PR #1), `feature/compose-postgres` (PR #4), `experiment/f1-test-failure` (Draft PR #2, closed unmerged), `experiment/f2-docker-build` (Draft PR #3, closed unmerged) | API tests, Dockerfile, CI workflow, Compose + PostgreSQL, F1–F4, docs and evidence | Additional API tests and test counts (PR #5) |
-| AmaraHosen | `feature/hosen-contribution` (PR #5), `docs/evidence-e1` (follow-up PR); merger of PR #1 | 3 extra API tests (status lifecycle, `PATCH` without `status`, `DELETE` leaves other tasks), README update, E1 evidence | Compose healthcheck and the `pgdata` named volume (E6) |
+| AmaraHosen | `feature/hosen-contribution` (PR #5), `docs/evidence-e1` (PR #6), `docs/e1-pr4-m9` (follow-up PR); merger of PR #4 (and so PR #1) | 3 extra API tests (status lifecycle, `PATCH` without `status`, `DELETE` leaves other tasks), README update, E1 evidence and screenshots, M9 re-check on `main` | Compose healthcheck and the `pgdata` named volume (E6) |
