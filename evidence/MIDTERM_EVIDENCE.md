@@ -229,6 +229,14 @@ HTTP/1.1 200 OK
 [{"id":1,"title":"Persist me","status":"todo"},{"id":2,"title":"After F4 fix","status":"todo"}]
 ```
 
+## Reproducibility: clean clone following only the README (M9)
+
+- **Date / Student:** 2026-12-20 22:20 / baselamara11
+- **Command:** `git clone -b feature/compose-postgres https://github.com/baselamara11/task-api-midterm.git` into an empty folder, then only the README steps: venv → `pip install -r requirements-dev.txt` → `pytest` → `ruff check .` → `docker build` → `cp .env.example .env` → `docker compose up -d --build` → POST → `down` → `up -d` → GET.
+- **Result:** `13 passed`. `All checks passed!` The image built. `api Up`, `db Up (healthy)`. "Persist me" was returned after `down`/`up`.
+- **Root cause / Fix:** No README gaps found. The throwaway stack was then removed with `docker compose down -v` (test volume only).
+- **Verification:** Repeat on `main` after all PRs are merged, before tagging `midterm-v2`: `<date / student>`.
+
 ---
 
 ## Division of responsibility

@@ -16,7 +16,7 @@ made carries a `Co-Authored-By: Claude` trailer, so its share is visible in `git
 | `.github/workflows/ci.yml` | Wrote it | Green run on PR #1. Red runs for F1 and F2 at the expected steps |
 | `compose.yaml`, `.env.example` | Wrote both. Generated a random password into the local, git-ignored `.env` | `docker compose ps` (db healthy). Persistence: `down`/`up` kept the task. `git check-ignore .env`. Logs scanned for the password before commit |
 | F1–F4 experiments | Made the deliberate breaks on experiment branches or locally, captured outputs, restored the fix (F3, F4) | Logs in `evidence/logs/`, CI run URLs in `evidence/MIDTERM_EVIDENCE.md` |
-| `docs/ENGINEERING_DECISIONS.md`, `README.md`, `evidence/MIDTERM_EVIDENCE.md`, this file | Drafted the text | Every claim is backed by a command output in `evidence/logs/` or a CI run. Still to do: a clean clone following only the README |
+| `docs/ENGINEERING_DECISIONS.md`, `README.md`, `evidence/MIDTERM_EVIDENCE.md`, this file | Drafted the text | Every claim is backed by a command output in `evidence/logs/` or a CI run. The README was tested with a fresh `git clone` into an empty folder, following only the README: 13 passed, ruff clean, image built, Compose persistence OK |
 | PR descriptions (#1, #2, #3) | Drafted and opened the PRs as me (author) | PR pages |
 
 ### What AI did **not** do
