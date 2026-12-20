@@ -1,0 +1,198 @@
+[2026-12-20 22:10:12] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker compose up -d --build
+ Image task-api:compose Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 521B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 871B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 268B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 586B done
+#6 DONE 0.0s
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [3/6] COPY requirements.txt .
+#8 CACHED
+
+#9 [4/6] RUN pip install --no-cache-dir -r requirements.txt
+#9 CACHED
+
+#10 [5/6] COPY app/ ./app/
+#10 CACHED
+
+#11 [6/6] RUN useradd --create-home --uid 10001 appuser     && mkdir -p /app/data     && chown appuser:appuser /app/data
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:9383f6c85ef2ac7d04d9fa7f2dbac3ed108069a1b918546fbc078d07392f1d7d done
+#12 exporting config sha256:30e1d581104aa47517a09f5f82c58e424fa269dd17e882638f97a1f732ebf79b done
+#12 exporting attestation manifest sha256:ee818f7baa8d0bf4569c19baa6caee6652c289a8685f47b5176c23e642a77292 0.0s done
+#12 exporting manifest list sha256:91a8dd4a6dff77cc0ed11d42e662b1fda5123759118253f9dea5d7d70fb793e9 0.0s done
+#12 naming to docker.io/library/task-api:compose done
+#12 unpacking to docker.io/library/task-api:compose done
+#12 DONE 0.1s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image task-api:compose Built 
+ Network task-api-starter_default Creating 
+ Network task-api-starter_default Created 
+ Container task-api-starter-db-1 Creating 
+ Container task-api-starter-db-1 Created 
+ Container task-api-starter-api-1 Creating 
+ Container task-api-starter-api-1 Created 
+ Container task-api-starter-db-1 Starting 
+ Container task-api-starter-db-1 Started 
+ Container task-api-starter-db-1 Waiting 
+ Container task-api-starter-db-1 Healthy 
+ Container task-api-starter-api-1 Starting 
+ Container task-api-starter-api-1 Started 
+(exit code: 0)
+
+[2026-12-20 22:10:20] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker compose ps
+NAME                     IMAGE              COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+task-api-starter-api-1   task-api:compose   "uvicorn app.main:ap…"   api       7 seconds ago   Up 1 second              0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+task-api-starter-db-1    postgres:16        "docker-entrypoint.s…"   db        7 seconds ago   Up 7 seconds (healthy)   5432/tcp
+(exit code: 0)
+
+[2026-12-20 22:10:21] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ curl -i -s -w '\n' -X POST http://127.0.0.1:8000/tasks -H 'Content-Type: application/json' -d '{"title":"Persist me"}'
+HTTP/1.1 201 Created
+date: Sun, 20 Dec 2026 20:10:20 GMT
+server: uvicorn
+content-length: 45
+content-type: application/json
+
+{"id":1,"title":"Persist me","status":"todo"}
+(exit code: 0)
+
+[2026-12-20 22:10:21] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ curl -i -s -w '\n' http://127.0.0.1:8000/tasks
+HTTP/1.1 200 OK
+date: Sun, 20 Dec 2026 20:10:20 GMT
+server: uvicorn
+content-length: 47
+content-type: application/json
+
+[{"id":1,"title":"Persist me","status":"todo"}]
+(exit code: 0)
+
+[2026-12-20 22:10:21] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker compose down
+ Container task-api-starter-api-1 Stopping 
+ Container task-api-starter-api-1 Stopped 
+ Container task-api-starter-api-1 Removing 
+ Container task-api-starter-api-1 Removed 
+ Container task-api-starter-db-1 Stopping 
+ Container task-api-starter-db-1 Stopped 
+ Container task-api-starter-db-1 Removing 
+ Container task-api-starter-db-1 Removed 
+ Network task-api-starter_default Removing 
+ Network task-api-starter_default Removed 
+(exit code: 0)
+
+[2026-12-20 22:10:23] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker compose ps -a
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+(exit code: 0)
+
+[2026-12-20 22:10:23] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker volume ls --filter name=task-api-starter_pgdata
+DRIVER    VOLUME NAME
+local     task-api-starter_pgdata
+(exit code: 0)
+
+[2026-12-20 22:10:23] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker compose up -d
+ Image task-api:compose Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 521B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 871B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 268B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 586B done
+#6 DONE 0.0s
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [3/6] COPY requirements.txt .
+#8 CACHED
+
+#9 [4/6] RUN pip install --no-cache-dir -r requirements.txt
+#9 CACHED
+
+#10 [5/6] COPY app/ ./app/
+#10 CACHED
+
+#11 [6/6] RUN useradd --create-home --uid 10001 appuser     && mkdir -p /app/data     && chown appuser:appuser /app/data
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:9383f6c85ef2ac7d04d9fa7f2dbac3ed108069a1b918546fbc078d07392f1d7d done
+#12 exporting config sha256:30e1d581104aa47517a09f5f82c58e424fa269dd17e882638f97a1f732ebf79b done
+#12 exporting attestation manifest sha256:7867f1f8dd625039585c1cca51940575f0a2293a13f788e0a992b1925f528888 0.0s done
+#12 exporting manifest list sha256:baad6d5d6d8e487a44b36208a21dc5f2214ef8d9132154cd39a1fc7260544918 0.0s done
+#12 naming to docker.io/library/task-api:compose done
+#12 unpacking to docker.io/library/task-api:compose done
+#12 DONE 0.1s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image task-api:compose Built 
+ Network task-api-starter_default Creating 
+ Network task-api-starter_default Created 
+ Container task-api-starter-db-1 Creating 
+ Container task-api-starter-db-1 Created 
+ Container task-api-starter-api-1 Creating 
+ Container task-api-starter-api-1 Created 
+ Container task-api-starter-db-1 Starting 
+ Container task-api-starter-db-1 Started 
+ Container task-api-starter-db-1 Waiting 
+ Container task-api-starter-db-1 Healthy 
+ Container task-api-starter-api-1 Starting 
+ Container task-api-starter-api-1 Started 
+(exit code: 0)
+
+[2026-12-20 22:10:32] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker compose ps
+NAME                     IMAGE              COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+task-api-starter-api-1   task-api:compose   "uvicorn app.main:ap…"   api       7 seconds ago   Up 1 second              0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+task-api-starter-db-1    postgres:16        "docker-entrypoint.s…"   db        7 seconds ago   Up 7 seconds (healthy)   5432/tcp
+(exit code: 0)
+
+[2026-12-20 22:10:32] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ curl -i -s -w '\n' http://127.0.0.1:8000/tasks
+HTTP/1.1 200 OK
+date: Sun, 20 Dec 2026 20:10:32 GMT
+server: uvicorn
+content-length: 47
+content-type: application/json
+
+[{"id":1,"title":"Persist me","status":"todo"}]
+(exit code: 0)
+

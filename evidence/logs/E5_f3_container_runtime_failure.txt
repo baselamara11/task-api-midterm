@@ -1,0 +1,161 @@
+[2026-12-20 22:11:29] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ git diff Dockerfile
+diff --git a/Dockerfile b/Dockerfile
+index 9c74614..9cc6ed6 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -23,4 +23,4 @@ USER appuser
+ EXPOSE 8000
+ 
+ # Listen on 0.0.0.0 so the port published with -p 8000:8000 is reachable from the host.
+-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
++CMD ["uvicorn", "app.mainx:app", "--host", "0.0.0.0", "--port", "8000"]
+(exit code: 0)
+
+[2026-12-20 22:11:29] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker build -t task-api:f3 .
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 872B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 268B done
+#3 DONE 0.0s
+
+#4 [1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 586B done
+#5 DONE 0.0s
+
+#6 [2/6] WORKDIR /app
+#6 CACHED
+
+#7 [3/6] COPY requirements.txt .
+#7 CACHED
+
+#8 [4/6] RUN pip install --no-cache-dir -r requirements.txt
+#8 CACHED
+
+#9 [5/6] COPY app/ ./app/
+#9 CACHED
+
+#10 [6/6] RUN useradd --create-home --uid 10001 appuser     && mkdir -p /app/data     && chown appuser:appuser /app/data
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 exporting manifest sha256:6dafe570a1b1e9d0eac8ae505b2ade6d5c225aa53bb858c0e401828313febe76 0.0s done
+#11 exporting config sha256:b1327ea1bcf7b424ea7dc24eb721ca59071307793dd8c6714408fb8f32504149 0.0s done
+#11 exporting attestation manifest sha256:81f8830b6c7702902b6b64c5c22c0edf73cdfc4413af7004bae37d99d0f6a048 0.0s done
+#11 exporting manifest list sha256:03e08a07b4f4e891b0ce783d95b1077cbbfcfd4c5b54585cf906a797de131b1c 0.0s done
+#11 naming to docker.io/library/task-api:f3 done
+#11 unpacking to docker.io/library/task-api:f3 done
+#11 DONE 0.1s
+(exit code: 0)
+
+[2026-12-20 22:11:30] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker run -d --name task-api-f3 -p 8000:8000 task-api:f3
+166e478cf73e1763fbf1ceb2abc63f3bcb651131a887c1ba9d0ef47adfe36ade
+(exit code: 0)
+
+[2026-12-20 22:11:35] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker ps -a --filter name=task-api-f3
+CONTAINER ID   IMAGE         COMMAND                  CREATED         STATUS                     PORTS     NAMES
+166e478cf73e   task-api:f3   "uvicorn app.mainx:a…"   4 seconds ago   Exited (3) 3 seconds ago             task-api-f3
+(exit code: 0)
+
+[2026-12-20 22:11:35] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker logs task-api-f3
+ERROR:    Error loading ASGI app. Could not import module "app.mainx".
+(exit code: 0)
+
+[2026-12-20 22:11:36] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ curl -i -s -w '\n' http://127.0.0.1:8000/health
+
+(exit code: 7)
+
+=== FIX ===
+[2026-12-20 22:11:38] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ git restore Dockerfile
+(exit code: 0)
+
+[2026-12-20 22:11:38] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ grep CMD Dockerfile
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+(exit code: 0)
+
+[2026-12-20 22:11:38] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker rm -f task-api-f3
+task-api-f3
+(exit code: 0)
+
+[2026-12-20 22:11:38] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker build -t task-api:local .
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 871B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 268B done
+#3 DONE 0.0s
+
+#4 [1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 586B done
+#5 DONE 0.0s
+
+#6 [5/6] COPY app/ ./app/
+#6 CACHED
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [3/6] COPY requirements.txt .
+#8 CACHED
+
+#9 [4/6] RUN pip install --no-cache-dir -r requirements.txt
+#9 CACHED
+
+#10 [6/6] RUN useradd --create-home --uid 10001 appuser     && mkdir -p /app/data     && chown appuser:appuser /app/data
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 exporting manifest sha256:74bea8addf538eb0397067bf4d14a35cac454f2b7e62882b984933602aac2595 done
+#11 exporting config sha256:fb90e30ca321e107254be616dda90dafad6287b78e4c2550c68fa40336df3174 done
+#11 exporting attestation manifest sha256:620ab032b7d5c9f8f436e75a025ca2e4db13dc896732a93ba27e27df385b4622 0.0s done
+#11 exporting manifest list sha256:732ecd031c3ee6c4081207128af510b0ec1f5d434359984ff832a9200a667d0f 0.0s done
+#11 naming to docker.io/library/task-api:local done
+#11 unpacking to docker.io/library/task-api:local done
+#11 DONE 0.1s
+(exit code: 0)
+
+[2026-12-20 22:11:40] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker run -d --name task-api-f3 -p 8000:8000 task-api:local
+61e82203202f3e8c16aa750593238058a54a6537dd6a25b13bf28a2ff2fa2a81
+(exit code: 0)
+
+[2026-12-20 22:11:44] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker ps -a --filter name=task-api-f3
+CONTAINER ID   IMAGE            COMMAND                  CREATED         STATUS         PORTS                                         NAMES
+61e82203202f   task-api:local   "uvicorn app.main:ap…"   5 seconds ago   Up 4 seconds   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp   task-api-f3
+(exit code: 0)
+
+[2026-12-20 22:11:45] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ curl -i -s -w '\n' http://127.0.0.1:8000/health
+HTTP/1.1 200 OK
+date: Sun, 20 Dec 2026 20:11:44 GMT
+server: uvicorn
+content-length: 15
+content-type: application/json
+
+{"status":"ok"}
+(exit code: 0)
+
+[2026-12-20 22:11:45] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker rm -f task-api-f3
+task-api-f3
+(exit code: 0)
+
