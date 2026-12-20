@@ -1,0 +1,112 @@
+[2026-12-20 22:49:32] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ git log --oneline -2
+b2816c8 Fix F2: copy requirements.txt before pip install (correct, cache-friendly layer order)
+d8c10c4 F2 experiment: run pip install before copying requirements.txt (intentional break)
+(exit code: 0)
+
+[2026-12-20 22:49:33] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker build --no-cache -t task-api:local .
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 871B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 268B 0.0s done
+#3 DONE 0.0s
+
+#4 [1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#4 DONE 0.0s
+
+#5 [2/6] WORKDIR /app
+#5 CACHED
+
+#6 [internal] load build context
+#6 transferring context: 5.87kB 0.0s done
+#6 DONE 0.0s
+
+#7 [3/6] COPY requirements.txt .
+#7 DONE 0.0s
+
+#8 [4/6] RUN pip install --no-cache-dir -r requirements.txt
+#8 2.596 Collecting fastapi<1,>=0.115 (from -r requirements.txt (line 1))
+#8 2.872   Downloading fastapi-0.168.3-py3-none-any.whl.metadata (27 kB)
+#8 3.036 Collecting uvicorn<1,>=0.30 (from -r requirements.txt (line 2))
+#8 3.112   Downloading uvicorn-0.58.0-py3-none-any.whl.metadata (6.8 kB)
+#8 3.981 Collecting sqlalchemy<3,>=2.0 (from -r requirements.txt (line 3))
+#8 4.057   Downloading sqlalchemy-2.1.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (9.7 kB)
+#8 4.189 Collecting psycopg<4,>=3.2 (from psycopg[binary]<4,>=3.2->-r requirements.txt (line 4))
+#8 4.264   Downloading psycopg-3.3.10-py3-none-any.whl.metadata (4.3 kB)
+#8 4.541 Collecting pydantic<3,>=2.8 (from -r requirements.txt (line 5))
+#8 4.617   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#8 4.843 Collecting starlette>=1.6.0 (from fastapi<1,>=0.115->-r requirements.txt (line 1))
+#8 4.925   Downloading starlette-1.11.2-py3-none-any.whl.metadata (6.8 kB)
+#8 5.046 Collecting anyio>=4.1.0 (from fastapi<1,>=0.115->-r requirements.txt (line 1))
+#8 5.124   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#8 5.254 Collecting typing-extensions>=4.13.0 (from fastapi<1,>=0.115->-r requirements.txt (line 1))
+#8 5.331   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#8 5.425 Collecting typing-inspection>=0.4.2 (from fastapi<1,>=0.115->-r requirements.txt (line 1))
+#8 5.502   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#8 5.594 Collecting annotated-doc>=0.0.2 (from fastapi<1,>=0.115->-r requirements.txt (line 1))
+#8 5.670   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+#8 6.067 Collecting opentelemetry-api>=1.44.0 (from fastapi<1,>=0.115->-r requirements.txt (line 1))
+#8 6.141   Downloading opentelemetry_api-1.46.2-py3-none-any.whl.metadata (1.5 kB)
+#8 6.255 Collecting click>=7.0 (from uvicorn<1,>=0.30->-r requirements.txt (line 2))
+#8 6.332   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#8 6.423 Collecting h11>=0.8 (from uvicorn<1,>=0.30->-r requirements.txt (line 2))
+#8 6.502   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#8 6.618 Collecting annotated-types>=0.6.0 (from pydantic<3,>=2.8->-r requirements.txt (line 5))
+#8 6.701   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#8 8.434 Collecting pydantic-core==2.50.5 (from pydantic<3,>=2.8->-r requirements.txt (line 5))
+#8 8.512   Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+#8 8.886 Collecting psycopg-binary==3.3.10 (from psycopg[binary]<4,>=3.2->-r requirements.txt (line 4))
+#8 8.970   Downloading psycopg_binary-3.3.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.7 kB)
+#8 9.079 Collecting idna>=2.8 (from anyio>=4.1.0->fastapi<1,>=0.115->-r requirements.txt (line 1))
+#8 9.159   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#8 9.279 Downloading fastapi-0.168.3-py3-none-any.whl (165 kB)
+#8 9.441 Downloading uvicorn-0.58.0-py3-none-any.whl (89 kB)
+#8 9.549 Downloading sqlalchemy-2.1.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.8 MB)
+#8 17.25    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 594.0 kB/s eta 0:00:00
+#8 17.33 Downloading psycopg-3.3.10-py3-none-any.whl (228 kB)
+#8 17.77 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#8 18.59 Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+#8 22.59    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 580.1 kB/s eta 0:00:00
+#8 22.69 Downloading psycopg_binary-3.3.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.9 MB)
+#8 27.53    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 829.1 kB/s eta 0:00:00
+#8 27.61 Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+#8 27.69 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#8 27.77 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#8 27.96 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#8 28.13 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#8 28.23 Downloading opentelemetry_api-1.46.2-py3-none-any.whl (66 kB)
+#8 28.34 Downloading starlette-1.11.2-py3-none-any.whl (81 kB)
+#8 28.48 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#8 28.58 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#8 28.66 Downloading idna-3.22-py3-none-any.whl (70 kB)
+#8 28.78 Installing collected packages: typing-extensions, psycopg-binary, idna, h11, click, annotated-types, annotated-doc, uvicorn, typing-inspection, sqlalchemy, pydantic-core, psycopg, opentelemetry-api, anyio, starlette, pydantic, fastapi
+#8 32.00 Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 click-8.5.1 fastapi-0.168.3 h11-0.16.0 idna-3.22 opentelemetry-api-1.46.2 psycopg-3.3.10 psycopg-binary-3.3.10 pydantic-2.14.4 pydantic-core-2.50.5 sqlalchemy-2.1.10 starlette-1.11.2 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.58.0
+#8 32.00 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#8 DONE 32.3s
+
+#9 [5/6] COPY app/ ./app/
+#9 DONE 0.1s
+
+#10 [6/6] RUN useradd --create-home --uid 10001 appuser     && mkdir -p /app/data     && chown appuser:appuser /app/data
+#10 DONE 0.3s
+
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers 2.8s done
+#11 exporting manifest sha256:23af378cc2d42046b481e10dd51bab4bd523ea3951a74344cefffc1ec902f501 0.0s done
+#11 exporting config sha256:3717ded02ba2b53f95fad1f883596b1217e1be839c121eb8185a2bb1d3bedea9 0.0s done
+#11 exporting attestation manifest sha256:548e636731137c12f9102cd05e71d448599a6c07d3293ca20ab39cafe126c45a 0.0s done
+#11 exporting manifest list sha256:20f429d27163dc99018f5d8650c1fafc4ca48e9d3fdc92fe5a797d31fa115994 0.0s done
+#11 naming to docker.io/library/task-api:local done
+#11 unpacking to docker.io/library/task-api:local
+#11 unpacking to docker.io/library/task-api:local 0.7s done
+#11 DONE 3.6s
+(exit code: 0)
+

@@ -5,14 +5,21 @@ Raw terminal transcripts (real output, captured with timestamps and the project 
 [`evidence/logs/`](logs/). Screenshots are in [`evidence/screenshots/`](screenshots/).
 `<…>` marks a value that only exists after a GitHub step that a person must still do.
 
+**About the screenshots (E2–E6):** They were captured on 2026-12-20, between 22:52 and 22:58, from a Windows PowerShell console in the project folder. Each command was typed at the prompt and run as shown.
+- The screenshots are a second run of the same steps as the text logs, so ids, times and container ids differ from the logs.
+- POST requests use `Invoke-WebRequest`, because Windows PowerShell 5.1 mangles the JSON quotes for `curl.exe -d`.
+- `docker compose --progress quiet up -d` is used only to keep the BuildKit output off the screen. The work done is the same.
+- The E6 screenshots show task ids from 1 upward, because the `pgdata` volume still holds every task from the earlier runs. That is itself persistence evidence.
+- E3/E4 CI screenshots use `gh run view`, which shows the real GitHub Actions runs linked below.
+
 | Evidence | Link / screenshot | Date | Student | What does it prove? |
 |---|---|---|---|---|
 | E1 PR + review | PR #1 https://github.com/baselamara11/task-api-midterm/pull/1 · PR #<n> `<AmaraHosen's PR>` · `screenshots/E1_pr1_review_merged.png`, `screenshots/E1_pr2_review_merged.png` | 2026-12-20 | baselamara11 (author #1), AmaraHosen (author #2) | Different authors, a real review, green CI, the partner merged |
 | E2 Local tests | [`logs/E2_local_pytest_ruff.txt`](logs/E2_local_pytest_ruff.txt) · `screenshots/E2_local_pytest_ruff.png` | 2026-12-20 | baselamara11 | 13 tests pass (11 new), Ruff clean |
 | E3 Failed CI | F1 https://github.com/baselamara11/task-api-midterm/actions/runs/50674244460 · F2 https://github.com/baselamara11/task-api-midterm/actions/runs/50674284315 · `screenshots/E3_F1_red_ci.png`, `screenshots/E3_F2_red_ci.png` | 2026-12-20 | baselamara11 | CI catches a behaviour change (tests) and a broken Dockerfile (build) |
-| E4 Fixed green CI | F1 fix `<run URL>` · F2 fix `<run URL>` · `screenshots/E4_F1_green_ci.png`, `screenshots/E4_F2_green_ci.png` | `<date>` | baselamara11 | Each fix commit turns CI green |
-| E5 Docker build + health | [`logs/E5_docker_build_run_health.txt`](logs/E5_docker_build_run_health.txt), [`logs/E5_f3_container_runtime_failure.txt`](logs/E5_f3_container_runtime_failure.txt) · `screenshots/E5_docker_health.png`, `screenshots/E5_f3_logs.png` | 2026-12-20 | baselamara11 | Image builds and serves `/health` 200. F3 runtime failure diagnosed and fixed |
-| E6 Compose API + PostgreSQL | [`logs/E6_compose_persistence.txt`](logs/E6_compose_persistence.txt), [`logs/E6_f4_compose_db_host_failure.txt`](logs/E6_f4_compose_db_host_failure.txt) · `screenshots/E6_compose_persistence.png`, `screenshots/E6_f4_logs.png` | 2026-12-20 | baselamara11 | DB healthy, data survives `down`/`up` (named volume). F4 diagnosed and fixed |
+| E4 Fixed green CI | F1 fix https://github.com/baselamara11/task-api-midterm/actions/runs/50678165084 · F2 fix https://github.com/baselamara11/task-api-midterm/actions/runs/50678254065 · `screenshots/E4_F1_green_ci.png`, `screenshots/E4_F2_green_ci.png` | 2026-12-20 | baselamara11 | Each fix commit turns CI green |
+| E5 Docker build + health | [`logs/E5_docker_build_run_health.txt`](logs/E5_docker_build_run_health.txt), [`logs/E5_f3_container_runtime_failure.txt`](logs/E5_f3_container_runtime_failure.txt) · `screenshots/E5_docker_health.png`, `screenshots/E5_f3_logs.png`, `screenshots/E5_f3_fix.png` | 2026-12-20 | baselamara11 | Image builds and serves `/health` 200. F3 runtime failure diagnosed and fixed |
+| E6 Compose API + PostgreSQL | [`logs/E6_compose_persistence.txt`](logs/E6_compose_persistence.txt), [`logs/E6_f4_compose_db_host_failure.txt`](logs/E6_f4_compose_db_host_failure.txt) · `screenshots/E6_compose_persistence_1_create.png`, `screenshots/E6_compose_persistence_2_after_restart.png`, `screenshots/E6_f4_logs.png`, `screenshots/E6_f4_fix.png` | 2026-12-20 | baselamara11 | DB healthy, data survives `down`/`up` (named volume). F4 diagnosed and fixed |
 
 ---
 
@@ -76,8 +83,8 @@ All checks passed!
   `FAILED tests/test_tasks_api.py::test_create_task_starts_as_todo - AssertionError: assert 'done' == 'todo'`
   The same failure reproduces locally (`1 failed, 12 passed`): [`logs/E3_f1_local_pytest_red.txt`](logs/E3_f1_local_pytest_red.txt)
 - **Root cause:** `create_task` in `app/main.py` was changed to create tasks with `status="done"`. `API_SPEC.md` requires that *new tasks start with `todo`*. The test expected `todo` and got `done`. The test was not modified; the behaviour change is what the test caught.
-- **Fix:** Commit `<sha>` restores `status="todo"` (see E4).
-- **Verification:** Green run `<URL>` (E4).
+- **Fix:** Commit `eb8159d` ("Fix F1: restore default task status "todo"") restores `status="todo"`. The test was not touched.
+- **Verification:** Locally `13 passed` ([`logs/E4_f1_local_pytest_green.txt`](logs/E4_f1_local_pytest_green.txt)). Green run https://github.com/baselamara11/task-api-midterm/actions/runs/50678165084 (E4).
 
 ### E3 – F2: Docker build fails
 - **Date / Student:** 2026-12-20 22:13 / baselamara11
@@ -86,19 +93,22 @@ All checks passed!
   `ERROR: Could not open requirements file: [Errno 2] No such file or directory: 'requirements.txt'`
   The same failure reproduces locally: [`logs/E3_f2_local_docker_build_red.txt`](logs/E3_f2_local_docker_build_red.txt)
 - **Root cause:** `RUN pip install -r requirements.txt` was moved above `COPY requirements.txt .`. A `RUN` step only sees files already copied into the image, so `requirements.txt` did not exist in `/app` at that point. Tests can't detect this; only the image build does.
-- **Fix:** Commit `<sha>` restores the order `COPY requirements.txt .` → `RUN pip install` → `COPY app/ ./app/`. That order is also the cache best practice: dependencies change rarely, so the install layer stays cached across code changes.
+- **Fix:** Commit `b2816c8` restores the order `COPY requirements.txt .` → `RUN pip install` → `COPY app/ ./app/`. That order is also the cache best practice: dependencies change rarely, so the install layer stays cached across code changes.
   *Not the same as F2:* `COPY . .` before `pip install` **builds successfully**. It is only a cache anti-pattern (every code change reinstalls the dependencies).
-- **Verification:** Green run `<URL>` (E4).
+- **Verification:** Local `docker build --no-cache` succeeds ([`logs/E4_f2_local_docker_build_green.txt`](logs/E4_f2_local_docker_build_green.txt)). Green run https://github.com/baselamara11/task-api-midterm/actions/runs/50678254065 (E4).
 
 ## E4 – Fix commits and green CI
 
-| Experiment | Fix commit | Green run URL | Date / Student |
-|---|---|---|---|
-| F1 (status `todo`) | `<sha>` on `experiment/f1-test-failure` | `<https://github.com/baselamara11/task-api-midterm/actions/runs/…>` | `<date>` / baselamara11 |
-| F2 (Dockerfile order) | `<sha>` on `experiment/f2-docker-build` | `<https://github.com/baselamara11/task-api-midterm/actions/runs/…>` | `<date>` / baselamara11 |
+| Experiment | Red run (E3) | Fix commit | Green run URL | Date / Student |
+|---|---|---|---|---|
+| F1 (status `todo`) | [50674244460](https://github.com/baselamara11/task-api-midterm/actions/runs/50674244460) @ `f5d788d` | [`eb8159d`](https://github.com/baselamara11/task-api-midterm/commit/eb8159d) on `experiment/f1-test-failure` | https://github.com/baselamara11/task-api-midterm/actions/runs/50678165084 | 2026-12-20 22:49 / baselamara11 |
+| F2 (Dockerfile order) | [50674284315](https://github.com/baselamara11/task-api-midterm/actions/runs/50674284315) @ `d8c10c4` | [`b2816c8`](https://github.com/baselamara11/task-api-midterm/commit/b2816c8) on `experiment/f2-docker-build` | https://github.com/baselamara11/task-api-midterm/actions/runs/50678254065 | 2026-12-20 22:49 / baselamara11 |
+| Baseline (PR #1) | n/a | `65471b4` on `feature/api-tests` | https://github.com/baselamara11/task-api-midterm/actions/runs/50673240815 | 2026-12-20 / baselamara11 |
 
-- **Result:** `<all steps green>` · **Root cause:** see E3 · **Fix:** the commits above
-- **Verification:** The Actions tab shows red → green on the same Draft PR. The experiment PRs are then **closed without merging**.
+- **Result:** Every step is green in both fix runs: Lint, Tests (pytest) and Docker build smoke check. Screenshots `screenshots/E4_F1_green_ci.png`, `screenshots/E4_F2_green_ci.png`.
+- **Root cause:** See E3.
+- **Fix:** The commits above. Each is a new commit on top of the break (no force-push), so the red → green history stays visible.
+- **Verification:** Draft PRs [#2](https://github.com/baselamara11/task-api-midterm/pull/2) and [#3](https://github.com/baselamara11/task-api-midterm/pull/3) show red, then green, on the same PR. Both were then **closed without merging**, with a comment linking both runs.
 
 ## E5 – Docker build, run, health, and F3
 
@@ -243,5 +253,5 @@ HTTP/1.1 200 OK
 
 | Student | Branch / PR | Main contribution | Partner's component I can explain |
 |---|---|---|---|
-| baselamara11 | `feature/api-tests` (PR #1), `feature/compose-postgres` (PR #`<n>`), `experiment/f1-test-failure` (Draft PR #2), `experiment/f2-docker-build` (Draft PR #3) | API tests, Dockerfile, CI workflow, Compose + PostgreSQL, F1–F4, docs and evidence | `<AmaraHosen's component>` |
+| baselamara11 | `feature/api-tests` (PR #1), `feature/compose-postgres` (PR #4), `experiment/f1-test-failure` (Draft PR #2, closed unmerged), `experiment/f2-docker-build` (Draft PR #3, closed unmerged) | API tests, Dockerfile, CI workflow, Compose + PostgreSQL, F1–F4, docs and evidence | `<AmaraHosen's component>` |
 | AmaraHosen | `<branch>` (PR #`<n>`); reviewer and merger of PR #1 | `<main contribution>` | `<a component of baselamara11's, e.g. Compose healthcheck and volume>` |
