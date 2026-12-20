@@ -8,8 +8,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # 1) Dependencies first: this layer stays cached until requirements.txt changes.
-COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+COPY requirements.txt .
 
 # 2) Application code last: a code change only rebuilds from here down.
 COPY app/ ./app/
