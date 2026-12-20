@@ -70,6 +70,26 @@ def test_patch_task_status_to_done(client):
     assert client.get("/tasks").json()[0]["status"] == "done"
 
 
+def test_patch_task_through_full_status_lifecycle(client):
+    task = create_task(client)
+
+    for new_status in ["in_progress", "done", "todo"]:
+        response = client.patch(f"/tasks/{task['id']}", json={"status": new_status})
+
+        assert response.status_code == 200
+        assert response.json()["status"] == new_status
+        assert client.get("/tasks").json()[0]["status"] == new_status
+
+
+def test_patch_task_without_status_returns_422(client):
+    task = create_task(client)
+
+    response = client.patch(f"/tasks/{task['id']}", json={})
+
+    assert response.status_code == 422
+    assert client.get("/tasks").json()[0]["status"] == "todo"
+
+
 def test_patch_task_with_invalid_status_returns_422(client):
     task = create_task(client)
 
@@ -106,3 +126,15 @@ def test_delete_task_returns_204_and_removes_it(client):
     assert client.get("/tasks").json() == []
     # A second delete of the same id is now an unknown id.
     assert client.delete(f"/tasks/{task['id']}").status_code == 404
+
+
+def test_delete_removes_only_the_target_task(client):
+    first = create_task(client, "First")
+    middle = create_task(client, "Middle")
+    last = create_task(client, "Last")
+
+    response = client.delete(f"/tasks/{middle['id']}")
+
+    assert response.status_code == 204
+    # The other tasks are untouched and the list stays ordered by id.
+    assert client.get("/tasks").json() == [first, last]
