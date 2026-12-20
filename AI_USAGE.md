@@ -36,4 +36,27 @@ made carries a `Co-Authored-By: Claude` trailer, so its share is visible in `git
 
 ## AmaraHosen
 
-_To be filled in by AmaraHosen: what AI help (if any) was used for their PR(s) and review, and how it was verified. If none, write "No AI assistance used"._
+**Tool:** Claude Code (Anthropic, model Claude Opus 5.5), run inside VS Code on 2026-12-21 on
+branch `feature/hosen-contribution`. It read the repo files and ran terminal and git commands on my
+machine. The commit carries a `Co-Authored-By: Claude` trailer, so its share is visible in `git log`.
+
+### What AI generated or did
+
+| Artifact / action | AI contribution | How it was verified |
+|---|---|---|
+| `tests/test_tasks_api.py` | Drafted 3 new tests from `docs/API_SPEC.md` for gaps the existing suite did not cover: the full status lifecycle (`todo` → `in_progress` → `done` → `todo`, `in_progress` was never tested before), `PATCH` without a `status` field → 422 with the stored status unchanged, and `DELETE` of one task leaving the other tasks intact and still ordered by id | `python -m pytest -v` in a fresh local `.venv` (Python 3.13, `requirements-dev.txt`): 16 passed. `python -m ruff check .`: "All checks passed!" CI on the PR runs the same checks on Python 3.12 |
+| `README.md` | Updated the test counts (13 → 16 total, 11 → 14 contract tests). Added one Troubleshooting row for PowerShell refusing to run `Activate.ps1` | Read the rendered diff. The Troubleshooting fix (`Set-ExecutionPolicy -Scope Process`) only affects the current terminal |
+| This section | Drafted the text | I read it and corrected anything I would not say myself |
+| Branch, commit, push, PR | Ran the git commands and opened the PR as me (author) | PR page on GitHub |
+
+### What AI did **not** do
+
+- It did not change the API's business logic (`app/` is untouched).
+- It did not review, approve or merge any PR, and did not push to `main` or force-push. My PR is reviewed and merged by my partner (baselamara11).
+- It did not commit `.env`, `.venv` or any secret. Only `tests/test_tasks_api.py`, `README.md` and `AI_USAGE.md` were staged.
+
+### What I check myself before submitting / the defense
+
+- [ ] I can explain each of the 3 new tests and which line of `docs/API_SPEC.md` it checks.
+- [ ] I re-ran `python -m pytest -v` and `python -m ruff check .` myself.
+- [ ] I confirmed the CI run on my PR is green before asking for the merge.

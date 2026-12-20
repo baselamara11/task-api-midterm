@@ -8,7 +8,7 @@ Dockerfile, a GitHub Actions CI pipeline and a Docker Compose setup with Postgre
 | Path | What it is |
 |---|---|
 | `app/` | The API (unchanged starter business logic) |
-| `tests/` | `test_smoke.py` (starter) + `test_tasks_api.py` (11 contract tests) |
+| `tests/` | `test_smoke.py` (starter) + `test_tasks_api.py` (14 contract tests) |
 | `Dockerfile`, `.dockerignore` | Container image for the API |
 | `compose.yaml`, `.env.example` | API + PostgreSQL with a named volume |
 | `.github/workflows/ci.yml` | CI: ruff → pytest → docker build |
@@ -56,7 +56,7 @@ curl -i -X DELETE http://127.0.0.1:8000/tasks/1
 ## 3. Tests and lint
 
 ```bash
-python -m pytest -v        # 13 tests: 2 smoke + 11 API contract tests
+python -m pytest -v        # 16 tests: 2 smoke + 14 API contract tests
 python -m ruff check .     # "All checks passed!"
 ```
 
@@ -130,6 +130,7 @@ live on `experiment/*` branches as Draft PRs and are never merged.
 | `404` on `PATCH`/`DELETE` | That id doesn't exist. Check ids with `GET /tasks` |
 | CI didn't run on my branch | Open a PR to `main`; the workflow runs only for PRs to / pushes on `main` |
 | `docker` pull fails with `no such host` | Network/DNS issue reaching Docker Hub. Retry; check proxy/VPN |
+| PowerShell: `Activate.ps1 cannot be loaded because running scripts is disabled` | Allow scripts for this terminal only: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned`, then activate again |
 | Windows: `python` opens the Microsoft Store | Use `py -3 -m venv .venv` or install Python from python.org |
 
 ## Documentation
