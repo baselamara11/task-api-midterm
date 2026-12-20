@@ -1,0 +1,146 @@
+[2026-12-20 22:01:20] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker build -t task-api:local .
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 871B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context:
+#3 transferring context: 268B done
+#3 DONE 0.0s
+
+#4 [1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#4 CACHED
+
+#5 [2/6] WORKDIR /app
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 11.61kB 0.0s done
+#6 DONE 0.1s
+
+#7 [3/6] COPY requirements.txt .
+#7 DONE 0.0s
+
+#8 [4/6] RUN pip install --no-cache-dir -r requirements.txt
+#8 2.321 Collecting fastapi<1,>=0.115 (from -r requirements.txt (line 1))
+#8 2.735   Downloading fastapi-0.168.3-py3-none-any.whl.metadata (27 kB)
+#8 2.873 Collecting uvicorn<1,>=0.30 (from -r requirements.txt (line 2))
+#8 2.955   Downloading uvicorn-0.58.0-py3-none-any.whl.metadata (6.8 kB)
+#8 3.664 Collecting sqlalchemy<3,>=2.0 (from -r requirements.txt (line 3))
+#8 3.748   Downloading sqlalchemy-2.1.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (9.7 kB)
+#8 3.868 Collecting psycopg<4,>=3.2 (from psycopg[binary]<4,>=3.2->-r requirements.txt (line 4))
+#8 3.949   Downloading psycopg-3.3.10-py3-none-any.whl.metadata (4.3 kB)
+#8 4.149 Collecting pydantic<3,>=2.8 (from -r requirements.txt (line 5))
+#8 4.228   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#8 4.450 Collecting starlette>=1.6.0 (from fastapi<1,>=0.115->-r requirements.txt (line 1))
+#8 4.543   Downloading starlette-1.11.2-py3-none-any.whl.metadata (6.8 kB)
+#8 4.644 Collecting anyio>=4.1.0 (from fastapi<1,>=0.115->-r requirements.txt (line 1))
+#8 4.722   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#8 4.833 Collecting typing-extensions>=4.13.0 (from fastapi<1,>=0.115->-r requirements.txt (line 1))
+#8 4.913   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#8 5.000 Collecting typing-inspection>=0.4.2 (from fastapi<1,>=0.115->-r requirements.txt (line 1))
+#8 5.083   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#8 5.167 Collecting annotated-doc>=0.0.2 (from fastapi<1,>=0.115->-r requirements.txt (line 1))
+#8 5.249   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+#8 5.369 Collecting opentelemetry-api>=1.44.0 (from fastapi<1,>=0.115->-r requirements.txt (line 1))
+#8 5.448   Downloading opentelemetry_api-1.46.2-py3-none-any.whl.metadata (1.5 kB)
+#8 5.555 Collecting click>=7.0 (from uvicorn<1,>=0.30->-r requirements.txt (line 2))
+#8 5.642   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#8 5.731 Collecting h11>=0.8 (from uvicorn<1,>=0.30->-r requirements.txt (line 2))
+#8 5.813   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#8 5.912 Collecting annotated-types>=0.6.0 (from pydantic<3,>=2.8->-r requirements.txt (line 5))
+#8 5.999   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#8 7.043 Collecting pydantic-core==2.50.5 (from pydantic<3,>=2.8->-r requirements.txt (line 5))
+#8 7.127   Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+#8 7.413 Collecting psycopg-binary==3.3.10 (from psycopg[binary]<4,>=3.2->-r requirements.txt (line 4))
+#8 7.495   Downloading psycopg_binary-3.3.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.7 kB)
+#8 7.596 Collecting idna>=2.8 (from anyio>=4.1.0->fastapi<1,>=0.115->-r requirements.txt (line 1))
+#8 7.686   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#8 7.801 Downloading fastapi-0.168.3-py3-none-any.whl (165 kB)
+#8 7.912 Downloading uvicorn-0.58.0-py3-none-any.whl (89 kB)
+#8 8.020 Downloading sqlalchemy-2.1.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.8 MB)
+#8 8.808    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 6.1 MB/s eta 0:00:00
+#8 8.889 Downloading psycopg-3.3.10-py3-none-any.whl (228 kB)
+#8 8.993 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#8 9.122 Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+#8 9.507    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 5.8 MB/s eta 0:00:00
+#8 9.583 Downloading psycopg_binary-3.3.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.9 MB)
+#8 10.16    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 7.1 MB/s eta 0:00:00
+#8 10.24 Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+#8 10.33 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#8 10.42 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#8 10.51 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#8 10.60 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#8 10.70 Downloading opentelemetry_api-1.46.2-py3-none-any.whl (66 kB)
+#8 10.79 Downloading starlette-1.11.2-py3-none-any.whl (81 kB)
+#8 10.89 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#8 11.16 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#8 11.24 Downloading idna-3.22-py3-none-any.whl (70 kB)
+#8 11.31 Installing collected packages: typing-extensions, psycopg-binary, idna, h11, click, annotated-types, annotated-doc, uvicorn, typing-inspection, sqlalchemy, pydantic-core, psycopg, opentelemetry-api, anyio, starlette, pydantic, fastapi
+#8 13.90 Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 click-8.5.1 fastapi-0.168.3 h11-0.16.0 idna-3.22 opentelemetry-api-1.46.2 psycopg-3.3.10 psycopg-binary-3.3.10 pydantic-2.14.4 pydantic-core-2.50.5 sqlalchemy-2.1.10 starlette-1.11.2 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.58.0
+#8 13.90 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#8 DONE 14.1s
+
+#9 [5/6] COPY app/ ./app/
+#9 DONE 0.0s
+
+#10 [6/6] RUN useradd --create-home --uid 10001 appuser     && mkdir -p /app/data     && chown appuser:appuser /app/data
+#10 DONE 0.3s
+
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers 2.3s done
+#11 exporting manifest sha256:74bea8addf538eb0397067bf4d14a35cac454f2b7e62882b984933602aac2595 0.0s done
+#11 exporting config sha256:fb90e30ca321e107254be616dda90dafad6287b78e4c2550c68fa40336df3174 0.0s done
+#11 exporting attestation manifest sha256:7db5b422b7cbc39fe85fc75d1b00abc1efd3b088b1fe52cefd47cacd72c8ebc0 0.0s done
+#11 exporting manifest list sha256:99fddfe05808c3a983e5d89396a2a5896a08472eb3d4f1ac7e6de98a63b2b212 0.0s done
+#11 naming to docker.io/library/task-api:local done
+#11 unpacking to docker.io/library/task-api:local
+#11 unpacking to docker.io/library/task-api:local 0.6s done
+#11 DONE 2.9s
+(exit code: 0)
+
+[2026-12-20 22:01:43] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker run -d --name task-api-test -p 8000:8000 task-api:local
+207276999e8c8e8cbffa64792bbbcf76b3ba201d3432d1442207bb4ed193da56
+(exit code: 0)
+
+[2026-12-20 22:01:48] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker ps -a --filter name=task-api-test
+CONTAINER ID   IMAGE            COMMAND                  CREATED         STATUS         PORTS                                         NAMES
+207276999e8c   task-api:local   "uvicorn app.main:ap…"   5 seconds ago   Up 4 seconds   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp   task-api-test
+(exit code: 0)
+
+[2026-12-20 22:01:48] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ curl -i -s http://127.0.0.1:8000/health
+HTTP/1.1 200 OK
+date: Sun, 20 Dec 2026 20:01:48 GMT
+server: uvicorn
+content-length: 15
+content-type: application/json
+
+{"status":"ok"}(exit code: 0)
+
+[2026-12-20 22:01:48] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker logs task-api-test
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     172.17.0.1:58666 - "GET /health HTTP/1.1" 200 OK
+(exit code: 0)
+
+[2026-12-20 22:01:56] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ curl -s -w '\n' -X POST http://127.0.0.1:8000/tasks -H 'Content-Type: application/json' -d '{"title":"Container SQLite check"}'
+{"id":1,"title":"Container SQLite check","status":"todo"}
+(exit code: 0)
+
+[2026-12-20 22:01:57] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ curl -s -w '\n' http://127.0.0.1:8000/tasks
+[{"id":1,"title":"Container SQLite check","status":"todo"}]
+(exit code: 0)
+
+[2026-12-20 22:01:57] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker rm -f task-api-test
+task-api-test
+(exit code: 0)
+

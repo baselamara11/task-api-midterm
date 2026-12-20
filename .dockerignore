@@ -1,0 +1,19 @@
+# Keep the build context small and free of secrets/local state.
+.git/
+.github/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite3
+*.db-journal
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+evidence/
+docs/
+tests/
+data/

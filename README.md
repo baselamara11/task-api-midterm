@@ -1,63 +1,140 @@
-# Task API — uniform course starter (v1)
+# Task API — DevOps Midterm 2.0 "From Code to Green CI"
 
-This is the **starting point**, not a complete midterm solution. Work in pairs; preserve commit/PR evidence.
+[![CI](https://github.com/baselamara11/task-api-midterm/actions/workflows/ci.yml/badge.svg)](https://github.com/baselamara11/task-api-midterm/actions/workflows/ci.yml)
+
+A small FastAPI + SQLAlchemy task-management API (course starter), wrapped with API tests, Ruff, a
+Dockerfile, a GitHub Actions CI pipeline and a Docker Compose setup with PostgreSQL and a named volume.
+
+| Path | What it is |
+|---|---|
+| `app/` | The API (unchanged starter business logic) |
+| `tests/` | `test_smoke.py` (starter) + `test_tasks_api.py` (11 contract tests) |
+| `Dockerfile`, `.dockerignore` | Container image for the API |
+| `compose.yaml`, `.env.example` | API + PostgreSQL with a named volume |
+| `.github/workflows/ci.yml` | CI: ruff → pytest → docker build |
+| `docs/API_SPEC.md` | API contract |
+| `docs/ENGINEERING_DECISIONS.md` | Why each piece is built the way it is |
+| `evidence/` | `MIDTERM_EVIDENCE.md` (E1–E6), `logs/` (raw terminal output), `screenshots/` |
+| `AI_USAGE.md` | What AI helped with and how it was verified |
 
 ## Prerequisites
-Python 3.11+; Git; Ubuntu on WSL2 or Linux; Docker for later assignment steps.
-Run all shell commands from the project root in Ubuntu; use VS Code for editing.
 
-## First run (Ubuntu terminal)
+- **Git** and a **GitHub** account (collaborator on this repository)
+- **Python 3.11+** (CI uses 3.12)
+- **Docker** with the Compose plugin (`docker compose version`); Docker Desktop on Windows/macOS
+- A shell: Ubuntu on WSL2 / Linux / macOS (commands below). Windows PowerShell equivalents are noted.
+
+## 1. Clone
+
 ```bash
-cd task-api-starter
+git clone https://github.com/baselamara11/task-api-midterm.git
+cd task-api-midterm
+```
+
+## 2. Run locally (SQLite, no Docker)
+
+```bash
 python3 -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate              # PowerShell: .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements-dev.txt
 python -m uvicorn app.main:app --reload
 ```
-Visit http://127.0.0.1:8000/docs and http://127.0.0.1:8000/health .
-First run creates `data/tasks.db` (SQLite). Stop server with Ctrl+C.
 
-## Seed data (optional)
-In a *second* terminal inside the root, with venv active:
-```bash
-python -m app.seed
-```
-Seed is idempotent based on title; repeats do not add duplicates.
+Open http://127.0.0.1:8000/docs and http://127.0.0.1:8000/health (`{"status":"ok"}`).
+The first run creates `data/tasks.db` (git-ignored). Stop with `Ctrl+C`.
+Optional sample data (second terminal, venv active): `python -m app.seed`.
 
-## Test / lint (baseline only)
-```bash
-python -m pytest -v
-python -m ruff check .
-```
-There are only **two smoke tests**. You must add >=4 meaningful tests for M3.
+API examples (server running; on PowerShell use `curl.exe`):
 
-## API examples (server must be running)
 ```bash
-curl -i http://127.0.0.1:8000/health
 curl -i http://127.0.0.1:8000/tasks
 curl -i -X POST http://127.0.0.1:8000/tasks -H 'Content-Type: application/json' -d '{"title":"Review PR"}'
 curl -i -X PATCH http://127.0.0.1:8000/tasks/1 -H 'Content-Type: application/json' -d '{"status":"done"}'
 curl -i -X DELETE http://127.0.0.1:8000/tasks/1
 ```
-`PATCH` and `DELETE` on id 1 work only if id 1 exists. Check IDs via GET /tasks.
 
-## PostgreSQL option
-You must run a PostgreSQL service **separately** (later via Compose in the assignment).
-Set `DATABASE_URL` in Ubuntu shell before starting app:
+## 3. Tests and lint
+
 ```bash
-export DATABASE_URL='postgresql+psycopg://taskuser:YOUR_PASSWORD@localhost:5432/taskdb'
-python -m uvicorn app.main:app --reload
+python -m pytest -v        # 13 tests: 2 smoke + 11 API contract tests
+python -m ruff check .     # "All checks passed!"
 ```
-Host `localhost` is suitable when PostgreSQL is accessible at that address from the running process. **Inside an API Compose container, use the PostgreSQL service name** (e.g., `db`) as the host; `localhost` points back to the API container. Never commit credentials or `.env`.
 
-## Assignment work deliberately NOT provided
-No Dockerfile, no `compose.yaml`, no GitHub Actions workflow, and no completed PR/review history. Students create these and document E1–E6.
+Tests use an isolated in-memory SQLite database (`tests/conftest.py`), so they never touch
+`data/tasks.db` and need no running server or Docker.
 
-## Common problems
-- `ModuleNotFoundError`: activate venv, install requirements, run from project root.
-- DB file error: ensure `data/` exists and working directory is the repository root.
-- Port busy: stop earlier server (`Ctrl+C`) or choose another port (`--port 8001`).
-- PostgreSQL connection refused: DB server not running/URL/host/port incorrect; SQLite works without PostgreSQL.
-- `404` on update/delete: ID does not exist; create a task first.
+## 4. Docker build and run
 
-Refer to `docs/API_SPEC.md` and `evidence/MIDTERM_EVIDENCE.md`.
+```bash
+docker build -t task-api:local .
+docker run -d --name task-api -p 8000:8000 task-api:local
+curl -i http://127.0.0.1:8000/health    # HTTP/1.1 200 OK
+docker logs task-api
+docker rm -f task-api
+```
+
+Without `DATABASE_URL` the container uses SQLite inside the container (data is lost with the container).
+
+## 5. Docker Compose: API + PostgreSQL (persistent)
+
+```bash
+cp .env.example .env          # PowerShell: Copy-Item .env.example .env
+# edit .env and set a real POSTGRES_PASSWORD (.env is git-ignored, never commit it)
+
+docker compose up -d --build
+docker compose ps             # db must show "(healthy)", api "Up"
+```
+
+Persistence check (the volume `pgdata` keeps the data):
+
+```bash
+curl -i -X POST http://127.0.0.1:8000/tasks -H 'Content-Type: application/json' -d '{"title":"Persist me"}'
+curl -i http://127.0.0.1:8000/tasks     # task is there
+docker compose down                     # NO -v !
+docker compose up -d
+curl -i http://127.0.0.1:8000/tasks     # task is still there
+```
+
+- Stop without losing data: `docker compose down`
+- **Delete all data** (removes the volume): `docker compose down -v`. Never do this for the persistence check.
+- Inside Compose the API reaches PostgreSQL at host **`db`** (the service name), not `localhost`.
+- `/health` only proves the API process is alive. It does **not** test the database. Use `GET /tasks`.
+
+## 6. CI
+
+`.github/workflows/ci.yml` runs on every pull request to `main` and every push to `main`:
+checkout → Python 3.12 → `pip install -r requirements-dev.txt` → `ruff check .` → `pytest -v` →
+`docker build`. Results are in the **Actions** tab and on each PR. CI does not run on a branch
+until a PR to `main` is open.
+
+## 7. Team workflow
+
+Branch → commit → push → PR to `main` → partner reviews (comment) → green CI → **partner** approves
+and merges. Nobody approves or merges their own PR. No force-push. Failure experiments (F1, F2)
+live on `experiment/*` branches as Draft PRs and are never merged.
+
+## Troubleshooting
+
+| Symptom | Cause / fix |
+|---|---|
+| `ModuleNotFoundError` | Activate the venv, `pip install -r requirements-dev.txt`, run from the repo root |
+| Port 8000 already in use | Stop the other server/container (`docker ps`, `docker compose down`) or use `--port 8001` / `-p 8001:8000` |
+| Container exits immediately (`Exited (3)`) | `docker logs <name>`: e.g. `Could not import module "app.mainx"` means a wrong module in `CMD` (F3) |
+| Container runs but browser can't connect | uvicorn must listen on `0.0.0.0` and the `-p` port must match the `CMD` port |
+| `docker build` fails: `Could not open requirements file` | `RUN pip install` runs before `COPY requirements.txt .` (F2). Copy first, then install |
+| Compose: API exits with `Connection refused` to `127.0.0.1:5432` | `DATABASE_URL` host must be `db`, not `localhost` (F4) |
+| `required variable POSTGRES_USER is missing` | Create `.env` from `.env.example` |
+| API log: `password authentication failed` | `.env` credentials were changed after the volume was created. PostgreSQL keeps the user/password from the first start. Restore the old values (or, only if the data may be lost, `docker compose down -v`) |
+| `db` never becomes healthy | `docker compose logs db` (e.g. an incompatible data directory from another PostgreSQL major version) |
+| Tasks disappeared after restart | `down -v` was used (volume deleted), or the volume name/project directory changed |
+| `404` on `PATCH`/`DELETE` | That id doesn't exist. Check ids with `GET /tasks` |
+| CI didn't run on my branch | Open a PR to `main`; the workflow runs only for PRs to / pushes on `main` |
+| `docker` pull fails with `no such host` | Network/DNS issue reaching Docker Hub. Retry; check proxy/VPN |
+| Windows: `python` opens the Microsoft Store | Use `py -3 -m venv .venv` or install Python from python.org |
+
+## Documentation
+
+- API contract: [`docs/API_SPEC.md`](docs/API_SPEC.md)
+- Engineering decisions: [`docs/ENGINEERING_DECISIONS.md`](docs/ENGINEERING_DECISIONS.md)
+- Evidence E1–E6 and the division of responsibility: [`evidence/MIDTERM_EVIDENCE.md`](evidence/MIDTERM_EVIDENCE.md)
+- AI usage: [`AI_USAGE.md`](AI_USAGE.md)

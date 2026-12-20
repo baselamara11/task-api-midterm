@@ -1,0 +1,334 @@
+[2026-12-20 22:10:53] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ git diff compose.yaml
+diff --git a/compose.yaml b/compose.yaml
+index 22b5aa8..fbcba21 100644
+--- a/compose.yaml
++++ b/compose.yaml
+@@ -24,7 +24,7 @@ services:
+       - "8000:8000"
+     environment:
+       # Host is the Compose service name `db`. Inside the api container `localhost` is the api itself.
+-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
++      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@localhost:5432/${POSTGRES_DB}
+     depends_on:
+       db:
+         condition: service_healthy
+(exit code: 0)
+
+[2026-12-20 22:10:53] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker compose up -d
+ Image task-api:compose Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 521B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 871B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 268B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 586B done
+#6 DONE 0.0s
+
+#7 [4/6] RUN pip install --no-cache-dir -r requirements.txt
+#7 CACHED
+
+#8 [5/6] COPY app/ ./app/
+#8 CACHED
+
+#9 [2/6] WORKDIR /app
+#9 CACHED
+
+#10 [3/6] COPY requirements.txt .
+#10 CACHED
+
+#11 [6/6] RUN useradd --create-home --uid 10001 appuser     && mkdir -p /app/data     && chown appuser:appuser /app/data
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers
+#12 exporting layers done
+#12 exporting manifest sha256:9383f6c85ef2ac7d04d9fa7f2dbac3ed108069a1b918546fbc078d07392f1d7d done
+#12 exporting config sha256:30e1d581104aa47517a09f5f82c58e424fa269dd17e882638f97a1f732ebf79b done
+#12 exporting attestation manifest sha256:fa0737bfb58f62efe596f989ba6bdd9a0a815ac41cf5cc6dac0aab16353bfd52 0.0s done
+#12 exporting manifest list sha256:1d27bdf870de1027cbe2ea45364e819b0de1fe7c18285743ad77d3a74b4ed0bb 0.0s done
+#12 naming to docker.io/library/task-api:compose done
+#12 unpacking to docker.io/library/task-api:compose done
+#12 DONE 0.1s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image task-api:compose Built 
+ Container task-api-starter-db-1 Running 
+ Container task-api-starter-api-1 Recreate 
+ Container task-api-starter-api-1 Recreated 
+ Container task-api-starter-db-1 Waiting 
+ Container task-api-starter-db-1 Healthy 
+ Container task-api-starter-api-1 Starting 
+ Container task-api-starter-api-1 Started 
+(exit code: 0)
+
+[2026-12-20 22:11:04] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker compose ps -a
+NAME                     IMAGE              COMMAND                  SERVICE   CREATED          STATUS                     PORTS
+task-api-starter-api-1   task-api:compose   "uvicorn app.main:ap…"   api       9 seconds ago    Exited (3) 7 seconds ago   
+task-api-starter-db-1    postgres:16        "docker-entrypoint.s…"   db        39 seconds ago   Up 39 seconds (healthy)    5432/tcp
+(exit code: 0)
+
+[2026-12-20 22:11:04] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker compose logs api
+api-1  | INFO:     Started server process [1]
+api-1  | INFO:     Waiting for application startup.
+api-1  | ERROR:    Traceback (most recent call last):
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 154, in __init__
+api-1  |     self._dbapi_connection = engine.raw_connection()
+api-1  |                              ^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 3303, in raw_connection
+api-1  |     return self.pool.connect()
+api-1  |            ^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 460, in connect
+api-1  |     return _ConnectionFairy._checkout(self)
+api-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 1355, in _checkout
+api-1  |     fairy = _ConnectionRecord.checkout(pool)
+api-1  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 728, in checkout
+api-1  |     rec = pool._do_get()
+api-1  |           ^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+api-1  |     with util.safe_reraise():
+api-1  |          ^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py", line 166, in __exit__
+api-1  |     raise exc_value.with_traceback(exc_tb)
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/impl.py", line 174, in _do_get
+api-1  |     return self._create_connection()
+api-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 401, in _create_connection
+api-1  |     return _ConnectionRecord(self)
+api-1  |            ^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 690, in __init__
+api-1  |     self.__connect()
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 947, in __connect
+api-1  |     with util.safe_reraise():
+api-1  |          ^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py", line 166, in __exit__
+api-1  |     raise exc_value.with_traceback(exc_tb)
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 943, in __connect
+api-1  |     self.dbapi_connection = connection = pool._invoke_creator(self)
+api-1  |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/create.py", line 645, in connect
+api-1  |     return dialect.connect(*cargs_tup, **cparams)
+api-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 869, in connect
+api-1  |     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+api-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/psycopg/connection.py", line 134, in connect
+api-1  |     raise new_ex.with_traceback(None)
+api-1  | psycopg.OperationalError: connection failed: connection to server at "127.0.0.1", port 5432 failed: Connection refused
+api-1  | 	Is the server running on that host and accepting TCP/IP connections?
+api-1  | Multiple connection attempts failed. All failures were:
+api-1  | - host: 'localhost', port: 5432, hostaddr: '::1': connection failed: connection to server at "::1", port 5432 failed: Connection refused
+api-1  | 	Is the server running on that host and accepting TCP/IP connections?
+api-1  | - host: 'localhost', port: 5432, hostaddr: '127.0.0.1': connection failed: connection to server at "127.0.0.1", port 5432 failed: Connection refused
+api-1  | 	Is the server running on that host and accepting TCP/IP connections?
+api-1  | 
+api-1  | The above exception was the direct cause of the following exception:
+api-1  | 
+api-1  | Traceback (most recent call last):
+api-1  |   File "/usr/local/lib/python3.12/site-packages/starlette/routing.py", line 675, in lifespan
+api-1  |     async with self.lifespan_context(app) as maybe_state:
+api-1  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/contextlib.py", line 210, in __aenter__
+api-1  |     return await anext(self.gen)
+api-1  |            ^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/fastapi/routing.py", line 265, in merged_lifespan
+api-1  |     async with nested_context(app) as maybe_nested_state:
+api-1  |                ^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/contextlib.py", line 210, in __aenter__
+api-1  |     return await anext(self.gen)
+api-1  |            ^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/app/app/main.py", line 12, in lifespan
+api-1  |     Base.metadata.create_all(bind=engine)
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/sql/schema.py", line 6766, in create_all
+api-1  |     bind._run_ddl_visitor(
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 3253, in _run_ddl_visitor
+api-1  |     with self.begin() as conn:
+api-1  |          ^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+api-1  |     return next(self.gen)
+api-1  |            ^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 3243, in begin
+api-1  |     with self.connect() as conn:
+api-1  |          ^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 3279, in connect
+api-1  |     return self._connection_cls(self)
+api-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 156, in __init__
+api-1  |     Connection._handle_dbapi_exception_noconnection(
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 2436, in _handle_dbapi_exception_noconnection
+api-1  |     raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 154, in __init__
+api-1  |     self._dbapi_connection = engine.raw_connection()
+api-1  |                              ^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 3303, in raw_connection
+api-1  |     return self.pool.connect()
+api-1  |            ^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 460, in connect
+api-1  |     return _ConnectionFairy._checkout(self)
+api-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 1355, in _checkout
+api-1  |     fairy = _ConnectionRecord.checkout(pool)
+api-1  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 728, in checkout
+api-1  |     rec = pool._do_get()
+api-1  |           ^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+api-1  |     with util.safe_reraise():
+api-1  |          ^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py", line 166, in __exit__
+api-1  |     raise exc_value.with_traceback(exc_tb)
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/impl.py", line 174, in _do_get
+api-1  |     return self._create_connection()
+api-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 401, in _create_connection
+api-1  |     return _ConnectionRecord(self)
+api-1  |            ^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 690, in __init__
+api-1  |     self.__connect()
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 947, in __connect
+api-1  |     with util.safe_reraise():
+api-1  |          ^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py", line 166, in __exit__
+api-1  |     raise exc_value.with_traceback(exc_tb)
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 943, in __connect
+api-1  |     self.dbapi_connection = connection = pool._invoke_creator(self)
+api-1  |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/create.py", line 645, in connect
+api-1  |     return dialect.connect(*cargs_tup, **cparams)
+api-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 869, in connect
+api-1  |     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+api-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/psycopg/connection.py", line 134, in connect
+api-1  |     raise new_ex.with_traceback(None)
+api-1  | sqlalchemy.exc.OperationalError: (psycopg.OperationalError) connection failed: connection to server at "127.0.0.1", port 5432 failed: Connection refused
+api-1  | 	Is the server running on that host and accepting TCP/IP connections?
+api-1  | Multiple connection attempts failed. All failures were:
+api-1  | - host: 'localhost', port: 5432, hostaddr: '::1': connection failed: connection to server at "::1", port 5432 failed: Connection refused
+api-1  | 	Is the server running on that host and accepting TCP/IP connections?
+api-1  | - host: 'localhost', port: 5432, hostaddr: '127.0.0.1': connection failed: connection to server at "127.0.0.1", port 5432 failed: Connection refused
+api-1  | 	Is the server running on that host and accepting TCP/IP connections?
+api-1  | (Background on this error at: https://sqlalche.me/e/21/e3q8)
+api-1  | 
+api-1  | ERROR:    Application startup failed. Exiting.
+(exit code: 0)
+
+[2026-12-20 22:11:05] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ curl -i -s -w '\n' http://127.0.0.1:8000/tasks
+
+(exit code: 7)
+
+=== FIX ===
+[2026-12-20 22:11:07] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ git restore compose.yaml
+(exit code: 0)
+
+[2026-12-20 22:11:07] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ git diff --stat compose.yaml
+(exit code: 0)
+
+[2026-12-20 22:11:07] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker compose up -d
+ Image task-api:compose Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 521B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 871B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 268B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 586B done
+#6 DONE 0.0s
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [3/6] COPY requirements.txt .
+#8 CACHED
+
+#9 [4/6] RUN pip install --no-cache-dir -r requirements.txt
+#9 CACHED
+
+#10 [5/6] COPY app/ ./app/
+#10 CACHED
+
+#11 [6/6] RUN useradd --create-home --uid 10001 appuser     && mkdir -p /app/data     && chown appuser:appuser /app/data
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:9383f6c85ef2ac7d04d9fa7f2dbac3ed108069a1b918546fbc078d07392f1d7d done
+#12 exporting config sha256:30e1d581104aa47517a09f5f82c58e424fa269dd17e882638f97a1f732ebf79b done
+#12 exporting attestation manifest sha256:511ec984ef487ee413e2d58cfa4fb226d137a77d66765030ff96a248c781c3e7 0.0s done
+#12 exporting manifest list sha256:1788f58ae6dfe900662aed46d4f2a9cc938dfef47b471e19302d935433abd021 0.0s done
+#12 naming to docker.io/library/task-api:compose done
+#12 unpacking to docker.io/library/task-api:compose done
+#12 DONE 0.1s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image task-api:compose Built 
+ Container task-api-starter-db-1 Running 
+ Container task-api-starter-api-1 Recreate 
+ Container task-api-starter-api-1 Recreated 
+ Container task-api-starter-db-1 Waiting 
+ Container task-api-starter-db-1 Healthy 
+ Container task-api-starter-api-1 Starting 
+ Container task-api-starter-api-1 Started 
+(exit code: 0)
+
+[2026-12-20 22:11:12] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker compose ps
+NAME                     IMAGE              COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+task-api-starter-api-1   task-api:compose   "uvicorn app.main:ap…"   api       3 seconds ago    Up 3 seconds              0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+task-api-starter-db-1    postgres:16        "docker-entrypoint.s…"   db        47 seconds ago   Up 47 seconds (healthy)   5432/tcp
+(exit code: 0)
+
+[2026-12-20 22:11:12] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ curl -i -s -w '\n' -X POST http://127.0.0.1:8000/tasks -H 'Content-Type: application/json' -d '{"title":"After F4 fix"}'
+HTTP/1.1 201 Created
+date: Sun, 20 Dec 2026 20:11:12 GMT
+server: uvicorn
+content-length: 47
+content-type: application/json
+
+{"id":2,"title":"After F4 fix","status":"todo"}
+(exit code: 0)
+
+[2026-12-20 22:11:12] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ curl -i -s -w '\n' http://127.0.0.1:8000/tasks
+HTTP/1.1 200 OK
+date: Sun, 20 Dec 2026 20:11:12 GMT
+server: uvicorn
+content-length: 95
+content-type: application/json
+
+[{"id":1,"title":"Persist me","status":"todo"},{"id":2,"title":"After F4 fix","status":"todo"}]
+(exit code: 0)
+
