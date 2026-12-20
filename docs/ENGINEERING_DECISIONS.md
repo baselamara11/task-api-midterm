@@ -15,11 +15,11 @@ The evidence referenced here (E1–E6, F1–F4) is in [`evidence/MIDTERM_EVIDENC
 ## Testing (pytest) and Lint (Ruff)
 
 - **Goal:** Prove the contract in `docs/API_SPEC.md` automatically and catch behaviour changes before they reach `main`.
-- **Choice:** `tests/test_tasks_api.py` adds 11 tests in four groups:
+- **Choice:** `tests/test_tasks_api.py` has 14 tests in four groups (11 from PR #1, 3 added by AmaraHosen in PR #5):
   - success: `POST` → 201, has `id`, status `todo`; tasks listed in id order
   - bad input: empty, missing or 121-character title → 422 and nothing stored; a 120-character title → 201 (boundary)
-  - status update: `PATCH` → 200 and persisted; invalid status → 422 and status unchanged
-  - errors: unknown id → 404 for `PATCH`/`DELETE`; `DELETE` → 204 with an empty body
+  - status update: `PATCH` → 200 and persisted; full lifecycle `todo` → `in_progress` → `done` → `todo`; invalid or missing status → 422 and status unchanged
+  - errors: unknown id → 404 for `PATCH`/`DELETE`; `DELETE` → 204 with an empty body and leaves the other tasks intact
 
   The tests use the starter's `client` fixture, which points at an in-memory SQLite database that is fresh for each test.
 
@@ -32,7 +32,7 @@ The evidence referenced here (E1–E6, F1–F4) is in [`evidence/MIDTERM_EVIDENC
   - Tests run on SQLite while Compose uses PostgreSQL, so dialect-specific problems would not be caught.
   - Whitespace-only titles are accepted (documented in the spec as current behaviour), so they are not tested as an error.
   - Ruff does not check formatting.
-- **Verification:** `python -m pytest -v` → 13 passed; `python -m ruff check .` → All checks passed (E2). F1 proves the tests catch a behaviour change: exactly one test fails, with `assert 'done' == 'todo'`.
+- **Verification:** `python -m pytest -v` → 13 passed after PR #1, 16 passed after PR #5; `python -m ruff check .` → All checks passed (E2). F1 proves the tests catch a behaviour change: exactly one test fails, with `assert 'done' == 'todo'`.
 - **Best practice:** Derive tests from the contract. One behaviour per test. Include boundary values. Isolated fixtures, no shared state. Run the same commands locally and in CI.
 
 ## CI (GitHub Actions)
