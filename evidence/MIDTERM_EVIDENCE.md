@@ -1,16 +1,239 @@
 # Midterm evidence (fill in as a team)
 
+Repository: https://github.com/baselamara11/task-api-midterm · Team: **baselamara11**, **AmaraHosen**
+Raw terminal transcripts (real output, captured with timestamps and the project path) are in
+[`evidence/logs/`](logs/). Screenshots are in [`evidence/screenshots/`](screenshots/).
+`<…>` marks a value that only exists after a GitHub step that a person must still do.
+
 | Evidence | Link / screenshot | Date | Student | What does it prove? |
 |---|---|---|---|---|
-| E1 PR + review | | | | |
-| E2 Local tests | | | | |
-| E3 Failed CI | | | | |
-| E4 Fixed green CI | | | | |
-| E5 Docker build + health | | | | |
-| E6 Compose API + PostgreSQL | | | | |
+| E1 PR + review | PR #1 https://github.com/baselamara11/task-api-midterm/pull/1 · PR #<n> `<AmaraHosen's PR>` · `screenshots/E1_pr1_review_merged.png`, `screenshots/E1_pr2_review_merged.png` | 2026-12-20 | baselamara11 (author #1), AmaraHosen (author #2) | Different authors, a real review, green CI, the partner merged |
+| E2 Local tests | [`logs/E2_local_pytest_ruff.txt`](logs/E2_local_pytest_ruff.txt) · `screenshots/E2_local_pytest_ruff.png` | 2026-12-20 | baselamara11 | 13 tests pass (11 new), Ruff clean |
+| E3 Failed CI | F1 https://github.com/baselamara11/task-api-midterm/actions/runs/50674244460 · F2 https://github.com/baselamara11/task-api-midterm/actions/runs/50674284315 · `screenshots/E3_F1_red_ci.png`, `screenshots/E3_F2_red_ci.png` | 2026-12-20 | baselamara11 | CI catches a behaviour change (tests) and a broken Dockerfile (build) |
+| E4 Fixed green CI | F1 fix `<run URL>` · F2 fix `<run URL>` · `screenshots/E4_F1_green_ci.png`, `screenshots/E4_F2_green_ci.png` | `<date>` | baselamara11 | Each fix commit turns CI green |
+| E5 Docker build + health | [`logs/E5_docker_build_run_health.txt`](logs/E5_docker_build_run_health.txt), [`logs/E5_f3_container_runtime_failure.txt`](logs/E5_f3_container_runtime_failure.txt) · `screenshots/E5_docker_health.png`, `screenshots/E5_f3_logs.png` | 2026-12-20 | baselamara11 | Image builds and serves `/health` 200. F3 runtime failure diagnosed and fixed |
+| E6 Compose API + PostgreSQL | [`logs/E6_compose_persistence.txt`](logs/E6_compose_persistence.txt), [`logs/E6_f4_compose_db_host_failure.txt`](logs/E6_f4_compose_db_host_failure.txt) · `screenshots/E6_compose_persistence.png`, `screenshots/E6_f4_logs.png` | 2026-12-20 | baselamara11 | DB healthy, data survives `down`/`up` (named volume). F4 diagnosed and fixed |
+
+---
+
+## E1 – Pull Requests with mutual review and merge
+
+**PR #1: API tests, Dockerfile and CI** (author: baselamara11 → reviewer/merger: AmaraHosen)
+- **Date / Student:** 2026-12-20 opened by baselamara11 · reviewed and merged `<date>` by AmaraHosen
+- **Link:** https://github.com/baselamara11/task-api-midterm/pull/1 · CI run (green): https://github.com/baselamara11/task-api-midterm/actions/runs/50673240815
+- **Result:** `<AmaraHosen's review comment, e.g. a question about the Dockerfile layer order>` · Approved and merged by AmaraHosen after green CI (`merged by AmaraHosen` on the PR page)
+- **Root cause:** Not a failure. The rule is "no self-approval or self-merge": the author is not the reviewer or the merger.
+- **Fix:** `<follow-up commit, if the review asked for a change>`
+- **Verification:** The PR page shows author `baselamara11`, the review by `AmaraHosen`, the green `CI / build-and-test` check and "AmaraHosen merged commit …". Screenshot `screenshots/E1_pr1_review_merged.png`.
+
+**PR #`<n>`: `<title>`** (author: AmaraHosen → reviewer/merger: baselamara11)
+- **Date / Student:** `<date>` opened by AmaraHosen · reviewed and merged `<date>` by baselamara11
+- **Link:** `<https://github.com/baselamara11/task-api-midterm/pull/n>` · CI run `<URL>`
+- **Result:** `<baselamara11's review comment>` · merged by baselamara11 after green CI
+- **Root cause:** Not a failure; roles swapped relative to PR #1.
+- **Fix:** `<follow-up commit, if any>`
+- **Verification:** Screenshot `screenshots/E1_pr2_review_merged.png`.
+
+## E2 – Local tests and lint
+
+- **Date / Student:** 2026-12-20 22:00 / baselamara11 (branch `feature/api-tests`)
+- **Command:** `python -m pytest -v` and `python -m ruff check .` in `C:\Users\user\task-api-starter` (venv, Python 3.13.0)
+- **Result:** `13 passed` (2 starter smoke tests + 11 new tests) · `All checks passed!`
+- **Root cause:** Not a failure. Baseline check that the new tests match `docs/API_SPEC.md`.
+- **Fix:** None needed.
+- **Verification:** Full transcript in [`logs/E2_local_pytest_ruff.txt`](logs/E2_local_pytest_ruff.txt). Excerpt:
+
+```text
+[2026-12-20 22:00:32] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ .venv/Scripts/python.exe -m pytest -v -p no:cacheprovider
+rootdir: C:\Users\user\task-api-starter
+collecting ... collected 13 items
+
+tests/test_smoke.py::test_health PASSED                                  [  7%]
+tests/test_smoke.py::test_initial_tasks_empty PASSED                     [ 15%]
+tests/test_tasks_api.py::test_create_task_starts_as_todo PASSED          [ 23%]
+tests/test_tasks_api.py::test_created_task_is_listed_in_id_order PASSED  [ 30%]
+tests/test_tasks_api.py::test_create_task_with_invalid_title_returns_422[empty-title] PASSED [ 38%]
+tests/test_tasks_api.py::test_create_task_with_invalid_title_returns_422[title-121-chars] PASSED [ 46%]
+tests/test_tasks_api.py::test_create_task_with_invalid_title_returns_422[missing-title] PASSED [ 53%]
+tests/test_tasks_api.py::test_create_task_accepts_title_of_exactly_120_chars PASSED [ 61%]
+tests/test_tasks_api.py::test_patch_task_status_to_done PASSED           [ 69%]
+tests/test_tasks_api.py::test_patch_task_with_invalid_status_returns_422 PASSED [ 76%]
+tests/test_tasks_api.py::test_patch_unknown_task_returns_404 PASSED      [ 84%]
+tests/test_tasks_api.py::test_delete_unknown_task_returns_404 PASSED     [ 92%]
+tests/test_tasks_api.py::test_delete_task_returns_204_and_removes_it PASSED [100%]
+======================== 13 passed, 1 warning in 0.23s ========================
+
+[2026-12-20 22:00:34] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ .venv/Scripts/python.exe -m ruff check .
+All checks passed!
+```
+
+## E3 – Red CI (F1 and F2)
+
+### E3 – F1: failing API test
+- **Date / Student:** 2026-12-20 22:12 / baselamara11
+- **Link:** Draft PR https://github.com/baselamara11/task-api-midterm/pull/2 · red run https://github.com/baselamara11/task-api-midterm/actions/runs/50674244460 (commit `f5d788d`)
+- **Result:** Job `build-and-test` failed at step **Tests (pytest)**; Docker build was skipped.
+  `FAILED tests/test_tasks_api.py::test_create_task_starts_as_todo - AssertionError: assert 'done' == 'todo'`
+  The same failure reproduces locally (`1 failed, 12 passed`): [`logs/E3_f1_local_pytest_red.txt`](logs/E3_f1_local_pytest_red.txt)
+- **Root cause:** `create_task` in `app/main.py` was changed to create tasks with `status="done"`. `API_SPEC.md` requires that *new tasks start with `todo`*. The test expected `todo` and got `done`. The test was not modified; the behaviour change is what the test caught.
+- **Fix:** Commit `<sha>` restores `status="todo"` (see E4).
+- **Verification:** Green run `<URL>` (E4).
+
+### E3 – F2: Docker build fails
+- **Date / Student:** 2026-12-20 22:13 / baselamara11
+- **Link:** Draft PR https://github.com/baselamara11/task-api-midterm/pull/3 · red run https://github.com/baselamara11/task-api-midterm/actions/runs/50674284315 (commit `d8c10c4`)
+- **Result:** Lint and Tests passed, then step **Docker build smoke check** failed:
+  `ERROR: Could not open requirements file: [Errno 2] No such file or directory: 'requirements.txt'`
+  The same failure reproduces locally: [`logs/E3_f2_local_docker_build_red.txt`](logs/E3_f2_local_docker_build_red.txt)
+- **Root cause:** `RUN pip install -r requirements.txt` was moved above `COPY requirements.txt .`. A `RUN` step only sees files already copied into the image, so `requirements.txt` did not exist in `/app` at that point. Tests can't detect this; only the image build does.
+- **Fix:** Commit `<sha>` restores the order `COPY requirements.txt .` → `RUN pip install` → `COPY app/ ./app/`. That order is also the cache best practice: dependencies change rarely, so the install layer stays cached across code changes.
+  *Not the same as F2:* `COPY . .` before `pip install` **builds successfully**. It is only a cache anti-pattern (every code change reinstalls the dependencies).
+- **Verification:** Green run `<URL>` (E4).
+
+## E4 – Fix commits and green CI
+
+| Experiment | Fix commit | Green run URL | Date / Student |
+|---|---|---|---|
+| F1 (status `todo`) | `<sha>` on `experiment/f1-test-failure` | `<https://github.com/baselamara11/task-api-midterm/actions/runs/…>` | `<date>` / baselamara11 |
+| F2 (Dockerfile order) | `<sha>` on `experiment/f2-docker-build` | `<https://github.com/baselamara11/task-api-midterm/actions/runs/…>` | `<date>` / baselamara11 |
+
+- **Result:** `<all steps green>` · **Root cause:** see E3 · **Fix:** the commits above
+- **Verification:** The Actions tab shows red → green on the same Draft PR. The experiment PRs are then **closed without merging**.
+
+## E5 – Docker build, run, health, and F3
+
+### E5 – Build and run
+- **Date / Student:** 2026-12-20 22:01 / baselamara11
+- **Command:** `docker build -t task-api:local .` → `docker run -d --name task-api-test -p 8000:8000 task-api:local` → `curl -i http://127.0.0.1:8000/health`
+- **Result:** Build OK. The container is `Up`. `/health` → `HTTP/1.1 200 OK {"status":"ok"}`. `POST /tasks` → 201 (SQLite inside the container).
+- **Root cause:** Not a failure.
+- **Fix:** None needed.
+- **Verification:** [`logs/E5_docker_build_run_health.txt`](logs/E5_docker_build_run_health.txt). Excerpt:
+
+```text
+[2026-12-20 22:01:48] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker ps -a --filter name=task-api-test
+CONTAINER ID   IMAGE            COMMAND                  CREATED         STATUS         PORTS                                         NAMES
+207276999e8c   task-api:local   "uvicorn app.main:ap…"   5 seconds ago   Up 4 seconds   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp   task-api-test
+
+[2026-12-20 22:01:48] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ curl -i -s http://127.0.0.1:8000/health
+HTTP/1.1 200 OK
+server: uvicorn
+content-type: application/json
+
+{"status":"ok"}
+
+[2026-12-20 22:01:48] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker logs task-api-test
+INFO:     Started server process [1]
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     172.17.0.1:58666 - "GET /health HTTP/1.1" 200 OK
+```
+
+### E5 – F3: the container fails at runtime (local only, not in CI)
+- **Date / Student:** 2026-12-20 22:11 / baselamara11
+- **Command:** `CMD` changed to `app.mainx:app` → `docker build -t task-api:f3 .` → `docker run -d --name task-api-f3 -p 8000:8000 task-api:f3` → `docker ps -a` → `docker logs task-api-f3`
+- **Result:** The build **succeeded** (exit 0). The container exited immediately with `Exited (3)`; `curl /health` → connection refused (exit 7).
+- **Root cause:** `CMD` is only executed when the container *starts*, not during `docker build`. The image is valid, but uvicorn can't import the module `app.mainx` (the file is `app/main.py`). That's why the build passed and the run failed. CI only builds, so CI would stay green.
+- **Fix:** `git restore Dockerfile` (back to `app.main:app`), rebuild, run.
+- **Verification:** The container is `Up` and `/health` → 200. Full transcript: [`logs/E5_f3_container_runtime_failure.txt`](logs/E5_f3_container_runtime_failure.txt). Excerpt:
+
+```text
+-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
++CMD ["uvicorn", "app.mainx:app", "--host", "0.0.0.0", "--port", "8000"]
+
+[2026-12-20 22:11:35] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker ps -a --filter name=task-api-f3
+CONTAINER ID   IMAGE         COMMAND                  CREATED         STATUS                     PORTS     NAMES
+166e478cf73e   task-api:f3   "uvicorn app.mainx:a…"   4 seconds ago   Exited (3) 3 seconds ago             task-api-f3
+
+[2026-12-20 22:11:35] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker logs task-api-f3
+ERROR:    Error loading ASGI app. Could not import module "app.mainx".
+=== FIX ===
+[2026-12-20 22:11:44] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker ps -a --filter name=task-api-f3
+61e82203202f   task-api:local   "uvicorn app.main:ap…"   5 seconds ago   Up 4 seconds   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp   task-api-f3
+
+[2026-12-20 22:11:45] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ curl -i -s -w '\n' http://127.0.0.1:8000/health
+HTTP/1.1 200 OK
+{"status":"ok"}
+```
+
+## E6 – Compose: API + PostgreSQL, persistence, and F4
+
+### E6 – Persistence with a named volume
+- **Date / Student:** 2026-12-20 22:10 / baselamara11
+- **Command:** `docker compose up -d --build` → `docker compose ps` → `POST /tasks {"title":"Persist me"}` → `GET /tasks` → `docker compose down` (**without `-v`**) → `docker volume ls` → `docker compose up -d` → `GET /tasks`
+- **Result:** `db` is `(healthy)`. The task was created (201) and is still returned after `down`/`up`.
+- **Root cause:** Not a failure. Containers are deleted by `down`, but the named volume `task-api-starter_pgdata` (PostgreSQL's `/var/lib/postgresql/data`) is kept.
+- **Fix:** None needed. (Note: the first attempt didn't start because Docker Hub couldn't be reached (DNS `no such host` while pulling `postgres:16`). It was retried once the image had been pulled; the transcript is from the clean retry. The output of that failed first attempt was not kept.)
+- **Verification:** [`logs/E6_compose_persistence.txt`](logs/E6_compose_persistence.txt). Excerpt:
+
+```text
+[2026-12-20 22:10:20] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker compose ps
+NAME                     IMAGE              COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+task-api-starter-api-1   task-api:compose   "uvicorn app.main:ap…"   api       7 seconds ago   Up 1 second              0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+task-api-starter-db-1    postgres:16        "docker-entrypoint.s…"   db        7 seconds ago   Up 7 seconds (healthy)   5432/tcp
+
+[2026-12-20 22:10:21] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ curl -i -s -w '\n' -X POST http://127.0.0.1:8000/tasks -H 'Content-Type: application/json' -d '{"title":"Persist me"}'
+HTTP/1.1 201 Created
+{"id":1,"title":"Persist me","status":"todo"}
+
+[2026-12-20 22:10:21] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ curl -i -s -w '\n' http://127.0.0.1:8000/tasks
+HTTP/1.1 200 OK
+[{"id":1,"title":"Persist me","status":"todo"}]
+
+[2026-12-20 22:10:21] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker compose down
+ Container task-api-starter-api-1 Removed
+ Container task-api-starter-db-1 Removed
+ Network task-api-starter_default Removed
+
+[2026-12-20 22:10:23] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker volume ls --filter name=task-api-starter_pgdata
+DRIVER    VOLUME NAME
+local     task-api-starter_pgdata
+
+[2026-12-20 22:10:23] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker compose up -d
+ Container task-api-starter-db-1 Healthy
+ Container task-api-starter-api-1 Started
+
+[2026-12-20 22:10:32] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ curl -i -s -w '\n' http://127.0.0.1:8000/tasks
+HTTP/1.1 200 OK
+[{"id":1,"title":"Persist me","status":"todo"}]
+```
+
+### E6 – F4: the API can't reach the database (local only)
+- **Date / Student:** 2026-12-20 22:10 / baselamara11
+- **Command:** In `compose.yaml`, `DATABASE_URL` host changed from `@db:5432` to `@localhost:5432` → `docker compose up -d` → `docker compose ps -a` → `docker compose logs api`
+- **Result:** `db` stayed `(healthy)`, but `api` exited with `Exited (3)`. Log: `psycopg.OperationalError: connection failed: connection to server at "127.0.0.1", port 5432 failed: Connection refused` … `ERROR: Application startup failed. Exiting.` `GET /tasks` → connection refused.
+- **Root cause:** Every container has its own network namespace. Inside the `api` container, `localhost` / `127.0.0.1` is the `api` container itself, where nothing listens on 5432. PostgreSQL is reachable on the Compose network by its **service name `db`**. The API calls `create_all` at startup, so it fails right away and exits. `/health` would not reveal this, because it doesn't query the DB.
+- **Fix:** `git restore compose.yaml` (host back to `db`) → `docker compose up -d`.
+- **Verification:** `api` is `Up`. `POST /tasks {"title":"After F4 fix"}` → 201 and `GET /tasks` returns both tasks, so "Persist me" also survived the experiment. Full transcript: [`logs/E6_f4_compose_db_host_failure.txt`](logs/E6_f4_compose_db_host_failure.txt). Excerpt:
+
+```text
+-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
++      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@localhost:5432/${POSTGRES_DB}
+
+[2026-12-20 22:11:04] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker compose ps -a
+NAME                     IMAGE              COMMAND                  SERVICE   CREATED          STATUS                     PORTS
+task-api-starter-api-1   task-api:compose   "uvicorn app.main:ap…"   api       9 seconds ago    Exited (3) 7 seconds ago
+task-api-starter-db-1    postgres:16        "docker-entrypoint.s…"   db        39 seconds ago   Up 39 seconds (healthy)    5432/tcp
+
+[2026-12-20 22:11:04] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ docker compose logs api
+api-1  | psycopg.OperationalError: connection failed: connection to server at "127.0.0.1", port 5432 failed: Connection refused
+api-1  | 	Is the server running on that host and accepting TCP/IP connections?
+api-1  | ERROR:    Application startup failed. Exiting.
+=== FIX ===
+[2026-12-20 22:11:12] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ curl -i -s -w '\n' -X POST http://127.0.0.1:8000/tasks -H 'Content-Type: application/json' -d '{"title":"After F4 fix"}'
+HTTP/1.1 201 Created
+{"id":2,"title":"After F4 fix","status":"todo"}
+
+[2026-12-20 22:11:12] baselamara11@DESKTOP-58FUT5S:/c/Users/user/task-api-starter$ curl -i -s -w '\n' http://127.0.0.1:8000/tasks
+HTTP/1.1 200 OK
+[{"id":1,"title":"Persist me","status":"todo"},{"id":2,"title":"After F4 fix","status":"todo"}]
+```
+
+---
 
 ## Division of responsibility
+
 | Student | Branch / PR | Main contribution | Partner's component I can explain |
 |---|---|---|---|
-| | | | |
-| | | | |
+| baselamara11 | `feature/api-tests` (PR #1), `feature/compose-postgres` (PR #`<n>`), `experiment/f1-test-failure` (Draft PR #2), `experiment/f2-docker-build` (Draft PR #3) | API tests, Dockerfile, CI workflow, Compose + PostgreSQL, F1–F4, docs and evidence | `<AmaraHosen's component>` |
+| AmaraHosen | `<branch>` (PR #`<n>`); reviewer and merger of PR #1 | `<main contribution>` | `<a component of baselamara11's, e.g. Compose healthcheck and volume>` |
