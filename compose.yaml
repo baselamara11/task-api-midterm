@@ -28,6 +28,15 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    # The image has no curl, so use Python. The API creates its tables at startup, so /health only
+    # answers once the database is reachable: a wrong DATABASE_URL host (F4) never becomes healthy,
+    # and `docker compose up --wait` fails instead of reporting a container that is about to exit.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
 
 volumes:
   pgdata:

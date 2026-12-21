@@ -14,7 +14,7 @@ Raw terminal transcripts (real output, captured with timestamps and the project 
 
 | Evidence | Link / screenshot | Date | Student | What does it prove? |
 |---|---|---|---|---|
-| E1 PR + review | PR [#1](https://github.com/baselamara11/task-api-midterm/pull/1), [#4](https://github.com/baselamara11/task-api-midterm/pull/4), [#5](https://github.com/baselamara11/task-api-midterm/pull/5), [#6](https://github.com/baselamara11/task-api-midterm/pull/6) · `screenshots/E1_pr1_merged.png`, `screenshots/E1_pr4_merged.png`, `screenshots/E1_pr5_merged.png`, `screenshots/E1_pr6_review_merged.png` | 2026-12-20 | baselamara11 (author #1, #4), AmaraHosen (author #5, #6) | Different authors, green CI, the partner merged. #1, #4 and #5 were merged without a review comment; **#6 has a written review and approval before the merge** |
+| E1 PR + review | PR [#1](https://github.com/baselamara11/task-api-midterm/pull/1), [#4](https://github.com/baselamara11/task-api-midterm/pull/4), [#5](https://github.com/baselamara11/task-api-midterm/pull/5), [#6](https://github.com/baselamara11/task-api-midterm/pull/6), [#7](https://github.com/baselamara11/task-api-midterm/pull/7), [#8](https://github.com/baselamara11/task-api-midterm/pull/8), [#9](https://github.com/baselamara11/task-api-midterm/pull/9), [#11](https://github.com/baselamara11/task-api-midterm/pull/11) · `screenshots/E1_pr1_merged.png`, `screenshots/E1_pr4_merged.png`, `screenshots/E1_pr5_merged.png`, `screenshots/E1_pr6_review_merged.png`, `screenshots/E1_pr11_ci_runs.png`, `screenshots/E1_pr11_open_checks.png` · [`logs/PR11_api_healthcheck_f4.txt`](logs/PR11_api_healthcheck_f4.txt) | 2026-12-20 – 2026-12-21 | baselamara11 (author #1, #4, #8, #9), AmaraHosen (author #5, #6, #7, #11) | Different authors, green CI, the partner merged. **#6 and #7 have a written review and approval before the merge.** #1, #4, #5, #8 and #9 were merged without a pre-merge review. #11 is open with 2/2 checks green, waiting for baselamara11's review |
 | E2 Local tests | [`logs/E2_local_pytest_ruff.txt`](logs/E2_local_pytest_ruff.txt) · `screenshots/E2_local_pytest_ruff.png` | 2026-12-20 | baselamara11 | 13 tests pass (11 new), Ruff clean |
 | E3 Failed CI | F1 https://github.com/baselamara11/task-api-midterm/actions/runs/50674244460 · F2 https://github.com/baselamara11/task-api-midterm/actions/runs/50674284315 · `screenshots/E3_F1_red_ci.png`, `screenshots/E3_F2_red_ci.png` | 2026-12-20 | baselamara11 | CI catches a behaviour change (tests) and a broken Dockerfile (build) |
 | E4 Fixed green CI | F1 fix https://github.com/baselamara11/task-api-midterm/actions/runs/50678165084 · F2 fix https://github.com/baselamara11/task-api-midterm/actions/runs/50678254065 · `screenshots/E4_F1_green_ci.png`, `screenshots/E4_F2_green_ci.png` | 2026-12-20 | baselamara11 | Each fix commit turns CI green |
@@ -56,8 +56,66 @@ Raw terminal transcripts (real output, captured with timestamps and the project 
   - an accuracy point: PR #1 has no merge commit of its own, because PR #4 was merged first, and PR #4 is missing from E1;
   - a confirmation of his "Division of responsibility" row, explaining each of the three PR #5 tests.
 - **Root cause:** PR #1, #4 and #5 were merged without a written review. PR #6 is the first PR reviewed the way the team workflow requires.
-- **Fix:** The accuracy point is fixed in the follow-up PR from `docs/e1-pr4-m9` (PR #1 entry corrected, PR #4 entry added).
+- **Fix:** The accuracy point is fixed in PR #7 from `docs/e1-pr4-m9` (PR #1 entry corrected, PR #4 entry added).
 - **Verification:** The PR page shows author `AmaraHosen`, "baselamara11 approved these changes", the review text and both line comments, then "baselamara11 merged commit `48a7e0b`", 1 check passed. Screenshot `screenshots/E1_pr6_review_merged.png`.
+
+**PR #7: Add PR #4 to E1, E1 screenshots and M9 re-check on main** (author: AmaraHosen → reviewer/merger: baselamara11)
+- **Date / Student:** 2026-12-21 00:00:43 UTC opened by AmaraHosen · **reviewed and approved 00:06:44 UTC**, merged 00:07:03 UTC by baselamara11 as `970843a`
+- **Link:** https://github.com/baselamara11/task-api-midterm/pull/7 · CI run (green): https://github.com/baselamara11/task-api-midterm/actions/runs/50698019981 · `main` after merge (green): https://github.com/baselamara11/task-api-midterm/actions/runs/50698697075
+- **Result:** The fix for the accuracy point raised in the PR #6 review (PR #1 entry corrected, PR #4 entry added), the four E1 screenshots and the M9 re-check on `main`. A second review before the merge: baselamara11 checked the PR #4 / PR #1 dates and SHAs, the 8-commit range and its CI run, and each screenshot against its Verification line, and left three line comments:
+  - a confirmation that the PR #4 merge-order root cause matches PR #4's description;
+  - a non-blocking nit on the M9 time range (`01:52` vs. the transcript's `01:55:55`–`01:57:04`);
+  - a transparency note that this review and the PR #6 review were drafted and posted by Claude Code from baselamara11's account, on baselamara11's instruction (recorded in `AI_USAGE.md` by PR #8).
+- **Root cause:** Not a failure. Follow-up to the PR #6 review.
+- **Fix:** None needed for the code.
+- **Verification:** The PR page shows author `AmaraHosen`, "baselamara11 approved these changes" (00:06:44 UTC), the review text and the three line comments, then "baselamara11 merged commit `970843a`" (00:07:03 UTC).
+
+**PR #8: Correct AI_USAGE.md: record AI review and merge of PR #6 and #7** (author: baselamara11 → merger: AmaraHosen)
+- **Date / Student:** 2026-12-21 00:08:01 UTC opened by baselamara11 · merged 00:14:54 UTC by AmaraHosen as `44aa105`
+- **Link:** https://github.com/baselamara11/task-api-midterm/pull/8 · CI run (green): https://github.com/baselamara11/task-api-midterm/actions/runs/50698799866 · `main` after merge (green): https://github.com/baselamara11/task-api-midterm/actions/runs/50699566165
+- **Result:** One file, `AI_USAGE.md` (+8 −5): baselamara11's section now records that the reviews and merges of PR #6 and #7 were done by Claude Code from baselamara11's account, on baselamara11's instruction. Merged after green CI. **No review comment or approval was left before the merge.** `44aa105` is the commit the `midterm-v2` tag points to.
+- **Root cause:** Not a failure; a documentation correction so both `AI_USAGE.md` sections agree.
+- **Fix:** None needed for the code.
+- **Verification:** The PR page shows author `baselamara11`, no reviews, the green check and "AmaraHosen merged commit `44aa105`". `git ls-remote --tags origin` shows `midterm-v2` → `44aa105`.
+
+**PR #9: Add container-smoke CI job: run API + PostgreSQL with Compose** (author: baselamara11 → merger: AmaraHosen)
+- **Date / Student:** 2026-12-21 09:12:17 UTC opened by baselamara11 (review requested from AmaraHosen) · merged 2026-12-21 12:15:18 UTC by AmaraHosen as `180c459`
+- **Link:** https://github.com/baselamara11/task-api-midterm/pull/9 · CI run (green, both jobs): https://github.com/baselamara11/task-api-midterm/actions/runs/50767342952 · `main` after merge (green): https://github.com/baselamara11/task-api-midterm/actions/runs/50798414763
+- **Result:** A second CI job, `container-smoke`, runs after `build-and-test`. It starts the real Compose stack (API + PostgreSQL) with `up --wait`, checks `/health`, `POST` and `GET /tasks`, and checks that the task survives `down` / `up`. The author proved the job catches F3 in Actions with Draft PR [#10](https://github.com/baselamara11/task-api-midterm/pull/10) (F3 break on top of this branch, closed unmerged): red run [50767705958](https://github.com/baselamara11/task-api-midterm/actions/runs/50767705958) (`build-and-test` green, `container-smoke` red at **Start API + PostgreSQL** with `api-1 exited (3)`), green after the fix commit: [50768036919](https://github.com/baselamara11/task-api-midterm/actions/runs/50768036919). **No review comment or approval was left before the merge.** The only comment before the merge is the author's note linking the #10 runs.
+- **Root cause:** Not a code failure; a process gap. A review was requested from AmaraHosen, but AmaraHosen merged after green CI without submitting a review or comment (confirmed from the PR timeline by AmaraHosen). **PR #9 does not count as reviewed before merge.**
+- **Fix:** None needed for the code. The engineering point behind it, that with F4 `up --wait` still passes because the `api` service has no healthcheck, is addressed in PR #11.
+- **Post-merge feedback (not a pre-merge review):** AmaraHosen posted a PR comment (not a GitHub review, no approval) on 2026-12-21 at **12:27:46 UTC, 12 min 28 s after the merge**: https://github.com/baselamara11/task-api-midterm/pull/9#issuecomment-7911978175. It is feedback on code already on `main` and did not gate the merge. Full text:
+
+  > The implementation looks good. I reviewed the container-smoke workflow and the F3 experiment in PR #10.
+  >
+  > One suggestion for improving CI reliability: should we add `timeout-minutes: 10` at the job level? The `--wait-timeout 120` protects the Compose startup, but a later command could still hang. A job-level timeout would prevent a stuck workflow from consuming unnecessary GitHub Actions minutes.
+  >
+  > Note: This review comment is being posted after the PR was merged.
+
+  The `timeout-minutes` suggestion is still open: `ci.yml` on `main` has no job-level timeout.
+- **Verification:** The PR timeline shows "review requested" (09:12:20 UTC), baselamara11's comment (09:21:40 UTC), then "AmaraHosen merged commit `180c459`" (12:15:18 UTC), with no review or comment from AmaraHosen before the merge, then AmaraHosen's comment (12:27:46 UTC). The PR has no GitHub review at all. The CI run on the PR and the run on `main` after the merge are both green.
+
+**PR #11: Add healthcheck to the api service so compose up --wait catches F4** (author: AmaraHosen → reviewer/merger: baselamara11)
+- **Date / Student:** 2026-12-21 12:15:31 UTC opened by AmaraHosen · reviewed / merged: `<date and merge commit once baselamara11 has reviewed and merged>`
+- **Link:** https://github.com/baselamara11/task-api-midterm/pull/11 · CI runs (green, both `build-and-test` and `container-smoke`): https://github.com/baselamara11/task-api-midterm/actions/runs/50798463908 (CI #22, `cefcde9`, PR opened) and https://github.com/baselamara11/task-api-midterm/actions/runs/50798792892 (CI #23, `2dcdf81`, after the docs commit)
+- **Result:** The `api` service in `compose.yaml` gets a healthcheck that calls `/health` with Python's `urllib`, because the slim image has no `curl`. The API runs `create_all` at startup, so `/health` only answers once PostgreSQL is reachable. With F4, `docker compose up --wait` now fails at once (`container hctest-api-1 exited (3)`, exit 1); before, it passed and only the `container-smoke` health step failed, after its retries. `docs/ENGINEERING_DECISIONS.md` was updated to match. On the PR, `container-smoke` now runs the stack with the healthcheck and stays green.
+- **Root cause:** A container that is "running" is not the same as a container that is ready. Without a healthcheck, `up --wait` treats the `api` as ready while it is still about to exit.
+- **Fix:** Commit `cefcde9` (healthcheck). After PR #9 was merged, `main` was merged into the branch (`ff19b9c`) and commit `2dcdf81` updated the F4 note that #9 had added to `docs/ENGINEERING_DECISIONS.md`.
+- **Verification:** Local transcript [`logs/PR11_api_healthcheck_f4.txt`](logs/PR11_api_healthcheck_f4.txt), run 2026-12-21 14:21–14:22 local time (UTC+2, so 12:21–12:22 UTC) in a separate Compose project `hctest` with a random password (not logged):
+  - normal stack: `up --wait` exit 0, `api` and `db` `(healthy)`, `/health` → `{"status":"ok"}`;
+  - F4 override (host `localhost`): `up --wait` exit 1, `api` `Exited (3)`, log `Application startup failed. Exiting.`;
+  - test volume removed with `down -v`.
+
+  Screenshots `screenshots/E1_pr11_ci_runs.png` (CI #22 and #23 green for PR #11, CI #21 green on `main` after merging #9) and `screenshots/E1_pr11_open_checks.png` (PR #11 open, 2/2 checks).
+
+```text
+[2026-12-21 14:21:57] AmaraHosen:task-api-midterm$ docker compose --progress plain -p hctest --env-file "$S/hc.env" -f compose.yaml -f "$S/f4.override.yaml" up -d --wait --wait-timeout 120 2>&1 | grep -E 'Container .*(Healthy|exited|Started)|exited \(' ; exit ${PIPESTATUS[0]}
+ Container hctest-db-1 Started
+ Container hctest-db-1 Healthy
+ Container hctest-api-1 Started
+container hctest-api-1 exited (3)
+(exit 1)
+```
 
 ## E2 – Local tests and lint
 
@@ -278,5 +336,5 @@ HTTP/1.1 200 OK
 
 | Student | Branch / PR | Main contribution | Partner's component I can explain |
 |---|---|---|---|
-| baselamara11 | `feature/api-tests` (PR #1), `feature/compose-postgres` (PR #4), `experiment/f1-test-failure` (Draft PR #2, closed unmerged), `experiment/f2-docker-build` (Draft PR #3, closed unmerged) | API tests, Dockerfile, CI workflow, Compose + PostgreSQL, F1–F4, docs and evidence | Additional API tests and test counts (PR #5) |
-| AmaraHosen | `feature/hosen-contribution` (PR #5), `docs/evidence-e1` (PR #6), `docs/e1-pr4-m9` (follow-up PR); merger of PR #4 (and so PR #1) | 3 extra API tests (status lifecycle, `PATCH` without `status`, `DELETE` leaves other tasks), README update, E1 evidence and screenshots, M9 re-check on `main` | Compose healthcheck and the `pgdata` named volume (E6) |
+| baselamara11 | `feature/api-tests` (PR #1), `feature/compose-postgres` (PR #4), `experiment/f1-test-failure` (Draft PR #2, closed unmerged), `experiment/f2-docker-build` (Draft PR #3, closed unmerged), `docs/fix-ai-usage` (PR #8), `ci/container-smoke` (PR #9), `experiment/f3-ci-runtime` (Draft PR #10, closed unmerged) | API tests, Dockerfile, CI workflow and the `container-smoke` job, Compose + PostgreSQL, F1–F4, docs and evidence | Additional API tests and test counts (PR #5) |
+| AmaraHosen | `feature/hosen-contribution` (PR #5), `docs/evidence-e1` (PR #6), `docs/e1-pr4-m9` (PR #7), `feature/api-healthcheck` (PR #11); merger of PR #4 (and so PR #1), PR #8 and PR #9 | 3 extra API tests (status lifecycle, `PATCH` without `status`, `DELETE` leaves other tasks), README update, E1 evidence and screenshots, M9 re-check on `main`, `api` healthcheck so `up --wait` catches F4 | Compose healthcheck and the `pgdata` named volume (E6) |
