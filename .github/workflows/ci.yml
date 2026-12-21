@@ -12,6 +12,9 @@ permissions:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    # GitHub's default job timeout is 360 minutes. A normal run takes under a minute, so a hung
+    # step (pip, pytest, docker build) is cancelled after 10 minutes instead of burning hours.
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -44,6 +47,9 @@ jobs:
   container-smoke:
     needs: build-and-test
     runs-on: ubuntu-latest
+    # `--wait-timeout 120` bounds only `compose up`. This bounds every step, including the curls
+    # and `docker compose logs` (same 10-minute limit as build-and-test).
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
