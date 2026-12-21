@@ -2,8 +2,8 @@
 
 ## baselamara11
 
-**Tool:** Claude Code (Anthropic, model Claude Opus 5.5), run inside VS Code on 2026-12-20. It
-read the files, ran terminal commands on my machine and used my GitHub CLI login. Every commit it
+**Tool:** Claude Code (Anthropic, model Claude Opus 5.5), run inside VS Code on 2026-12-20 and
+2026-12-21. It read the files, ran terminal commands on my machine and used my GitHub CLI login. Every commit it
 made carries a `Co-Authored-By: Claude` trailer, so its share is visible in `git log`.
 
 ### What AI generated or did
@@ -18,14 +18,16 @@ made carries a `Co-Authored-By: Claude` trailer, so its share is visible in `git
 | F1–F4 experiments | Made the deliberate breaks on experiment branches or locally, captured outputs, and committed the fixes (F1 `eb8159d`, F2 `b2816c8`, F3/F4 restored locally) | Logs in `evidence/logs/`, red → green CI run URLs in `evidence/MIDTERM_EVIDENCE.md` |
 | Screenshots E2–E6 | Wrote a small script that opens a real PowerShell console, runs the commands shown at the prompt, and saves a PNG of that window | Each screenshot shows the exact command and its real output. Every one was checked after capture |
 | `docs/ENGINEERING_DECISIONS.md`, `README.md`, `evidence/MIDTERM_EVIDENCE.md`, this file | Drafted the text | Every claim is backed by a command output in `evidence/logs/` or a CI run. The README was tested with a fresh `git clone` into an empty folder, following only the README: 13 passed, ruff clean, image built, Compose persistence OK |
-| PR descriptions (#1–#4) | Drafted and opened the PRs as me (author). Closed the experiment PRs #2/#3 unmerged after green | PR pages |
+| PR descriptions (#1–#4 and the `docs/fix-ai-usage` PR) | Drafted and opened the PRs as me (author). Closed the experiment PRs #2/#3 unmerged after green | PR pages |
+| Review and merge of my partner's PRs #6 and #7 | On my explicit instruction, from my account. It inspected each diff and, for #7, also the M9 transcript and all six screenshots. It checked every date, SHA and CI run against GitHub and `git log --graph`, and re-ran `pytest` (16 passed) and `ruff` on the #6 branch. It drafted and posted the review comments (a summary plus inline comments) and the approval. After the approval and a green `CI / build-and-test`, it merged each PR with a merge commit: #6 → `48a7e0b`, #7 → `970843a` | The PR pages show my review and approval before the merge, the inline comments, the green check and the merge commit |
+| `midterm-v2` tag | On my instruction, it creates and pushes the final tag on `main` after my partner has merged this `AI_USAGE.md` fix | `git ls-remote --tags origin midterm-v2` |
 
 ### What AI did **not** do
 
-- It did not review, approve or merge any PR. Review and merge are done by my partner on GitHub, with their own account.
+- It did not review, approve or merge any PR that I authored. PR #1 and #4 were merged by my partner with their own account, and this `AI_USAGE.md` fix is left for my partner to approve and merge. The reviews and merges of my partner's PRs #6 and #7 were done by AI on my instruction, as listed above.
 - It did not change the API's business logic, except the intentional F1 break on `experiment/f1-test-failure`, which is never merged.
 - It did not commit `.env` or any real secret, and did not force-push.
-- It did not take the E1 screenshots of the review and merge. Those depend on my partner's actions on GitHub.
+- It did not take the E1 screenshots. My partner captured them in PR #7.
 
 ### What I check myself before submitting / the defense
 
@@ -33,6 +35,7 @@ made carries a `Co-Authored-By: Claude` trailer, so its share is visible in `git
 - [ ] I re-ran `pytest`, `ruff`, `docker build` and the Compose persistence check myself.
 - [ ] I understand each F1–F4 root cause: why `RUN` can't see an uncopied file, why the build passes but the run fails in F3, and why `localhost` inside the `api` container is not the database.
 - [ ] I read the AI-written docs and corrected anything I would not say myself.
+- [ ] I read the review comments posted from my account on PR #6 and #7, and I can explain what each one checked.
 
 ## AmaraHosen
 
