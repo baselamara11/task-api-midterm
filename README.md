@@ -81,8 +81,8 @@ Without `DATABASE_URL` the container uses SQLite inside the container (data is l
 cp .env.example .env          # PowerShell: Copy-Item .env.example .env
 # edit .env and set a real POSTGRES_PASSWORD (.env is git-ignored, never commit it)
 
-docker compose up -d --build
-docker compose ps             # db must show "(healthy)", api "Up"
+docker compose up -d --build --wait   # returns once db and api are both healthy, fails if api exits
+docker compose ps             # db and api must both show "(healthy)"
 ```
 
 Persistence check (the volume `pgdata` keeps the data):
@@ -125,7 +125,7 @@ live on `experiment/*` branches as Draft PRs and are never merged.
 | Container exits immediately (`Exited (3)`) | `docker logs <name>`: e.g. `Could not import module "app.mainx"` means a wrong module in `CMD` (F3) |
 | Container runs but browser can't connect | uvicorn must listen on `0.0.0.0` and the `-p` port must match the `CMD` port |
 | `docker build` fails: `Could not open requirements file` | `RUN pip install` runs before `COPY requirements.txt .` (F2). Copy first, then install |
-| Compose: API exits with `Connection refused` to `127.0.0.1:5432` | `DATABASE_URL` host must be `db`, not `localhost` (F4) |
+| Compose: `up --wait` fails with `api-1 exited (3)`, logs show `Connection refused` to `127.0.0.1:5432` | `DATABASE_URL` host must be `db`, not `localhost` (F4) |
 | `required variable POSTGRES_USER is missing` | Create `.env` from `.env.example` |
 | API log: `password authentication failed` | `.env` credentials were changed after the volume was created. PostgreSQL keeps the user/password from the first start. Restore the old values (or, only if the data may be lost, `docker compose down -v`) |
 | `db` never becomes healthy | `docker compose logs db` (e.g. an incompatible data directory from another PostgreSQL major version) |

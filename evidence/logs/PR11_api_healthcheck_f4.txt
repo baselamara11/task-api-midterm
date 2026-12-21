@@ -1,0 +1,97 @@
+
+[2026-12-21 14:21:41] AmaraHosen:task-api-midterm$ git log --oneline -1
+2dcdf81 Update F4 note in ENGINEERING_DECISIONS for the new api healthcheck
+(exit 0)
+
+[2026-12-21 14:21:41] AmaraHosen:task-api-midterm$ git diff origin/main -- compose.yaml
+diff --git a/compose.yaml b/compose.yaml
+index 22b5aa8..04ca8bb 100644
+--- a/compose.yaml
++++ b/compose.yaml
+@@ -28,6 +28,15 @@ services:
+     depends_on:
+       db:
+         condition: service_healthy
++    # The image has no curl, so use Python. The API creates its tables at startup, so /health only
++    # answers once the database is reachable: a wrong DATABASE_URL host (F4) never becomes healthy,
++    # and `docker compose up --wait` fails instead of reporting a container that is about to exit.
++    healthcheck:
++      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
++      interval: 5s
++      timeout: 3s
++      retries: 5
++      start_period: 10s
+ 
+ volumes:
+   pgdata:
+(exit 0)
+# .env for this run: POSTGRES_USER=taskuser, POSTGRES_DB=taskdb, random POSTGRES_PASSWORD (not logged). Separate Compose project 'hctest', so the normal stack is untouched.
+
+[2026-12-21 14:21:41] AmaraHosen:task-api-midterm$ docker compose --progress plain -p hctest --env-file "$S/hc.env" up -d --build --wait --wait-timeout 120 2>&1 | grep -E 'Container .*(Healthy|exited|Started)|exited \(' ; exit ${PIPESTATUS[0]}
+ Container hctest-db-1 Started 
+ Container hctest-db-1 Healthy 
+ Container hctest-api-1 Started 
+ Container hctest-db-1 Healthy 
+ Container hctest-api-1 Healthy 
+(exit 0)
+
+[2026-12-21 14:21:55] AmaraHosen:task-api-midterm$ docker compose --progress plain -p hctest --env-file "$S/hc.env" ps
+NAME           IMAGE              COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+hctest-api-1   task-api:compose   "uvicorn app.main:ap…"   api       11 seconds ago   Up 6 seconds (healthy)    0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+hctest-db-1    postgres:16        "docker-entrypoint.s…"   db        12 seconds ago   Up 11 seconds (healthy)   5432/tcp
+(exit 0)
+
+[2026-12-21 14:21:55] AmaraHosen:task-api-midterm$ curl -s -w '\n' http://127.0.0.1:8000/health
+{"status":"ok"}
+(exit 0)
+
+[2026-12-21 14:21:55] AmaraHosen:task-api-midterm$ docker compose --progress plain -p hctest --env-file "$S/hc.env" down 2>&1 | grep -E 'Container|Network'
+ Container hctest-api-1 Stopping 
+ Container hctest-api-1 Stopped 
+ Container hctest-api-1 Removing 
+ Container hctest-api-1 Removed 
+ Container hctest-db-1 Stopping 
+ Container hctest-db-1 Stopped 
+ Container hctest-db-1 Removing 
+ Container hctest-db-1 Removed 
+ Network hctest_default Removing 
+ Network hctest_default Removed 
+(exit 0)
+
+=== F4: DATABASE_URL host db -> localhost (override file; compose.yaml itself unchanged) ===
+
+[2026-12-21 14:21:57] AmaraHosen:task-api-midterm$ cat "$S/f4.override.yaml"
+services:
+  api:
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@localhost:5432/${POSTGRES_DB}
+(exit 0)
+
+[2026-12-21 14:21:57] AmaraHosen:task-api-midterm$ docker compose --progress plain -p hctest --env-file "$S/hc.env" -f compose.yaml -f "$S/f4.override.yaml" up -d --wait --wait-timeout 120 2>&1 | grep -E 'Container .*(Healthy|exited|Started)|exited \(' ; exit ${PIPESTATUS[0]}
+ Container hctest-db-1 Started 
+ Container hctest-db-1 Healthy 
+ Container hctest-api-1 Started 
+ Container hctest-db-1 Healthy 
+container hctest-api-1 exited (3)
+(exit 1)
+
+[2026-12-21 14:22:06] AmaraHosen:task-api-midterm$ docker compose --progress plain -p hctest --env-file "$S/hc.env" ps -a
+NAME           IMAGE              COMMAND                  SERVICE   CREATED         STATUS                              PORTS
+hctest-api-1   task-api:compose   "uvicorn app.main:ap…"   api       7 seconds ago   Exited (3) Less than a second ago   
+hctest-db-1    postgres:16        "docker-entrypoint.s…"   db        7 seconds ago   Up 7 seconds (healthy)              5432/tcp
+(exit 0)
+
+[2026-12-21 14:22:07] AmaraHosen:task-api-midterm$ docker compose --progress plain -p hctest --env-file "$S/hc.env" logs api 2>&1 | tail -3
+api-1  | (Background on this error at: https://sqlalche.me/e/21/e3q8)
+api-1  | 
+api-1  | ERROR:    Application startup failed. Exiting.
+(exit 0)
+
+=== cleanup (test project hctest only) ===
+
+[2026-12-21 14:22:07] AmaraHosen:task-api-midterm$ docker compose --progress plain -p hctest --env-file "$S/hc.env" down -v 2>&1 | grep -E 'Volume|Network'
+ Volume hctest_pgdata Removing 
+ Network hctest_default Removing 
+ Volume hctest_pgdata Removed 
+ Network hctest_default Removed 
+(exit 0)
