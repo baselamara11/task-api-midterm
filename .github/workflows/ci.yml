@@ -38,3 +38,44 @@ jobs:
 
       - name: Docker build smoke check
         run: docker build -t task-api:ci .
+
+  # A build alone stays green when the container cannot start (wrong CMD, F3) or cannot reach the
+  # database (wrong DATABASE_URL host, F4). This job runs the real Compose stack: API + PostgreSQL.
+  container-smoke:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Create .env with a random password
+        run: |
+          cp .env.example .env
+          sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
+
+      - name: Start API + PostgreSQL
+        run: docker compose up -d --build --wait --wait-timeout 120
+
+      - name: Health, POST and GET against PostgreSQL
+        run: |
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 2 http://127.0.0.1:8000/health
+          curl -fsS -X POST http://127.0.0.1:8000/tasks \
+            -H 'Content-Type: application/json' -d '{"title":"CI persist me"}'
+          curl -fsS http://127.0.0.1:8000/tasks | grep -F '"CI persist me"'
+
+      - name: Persistence after down / up (no -v)
+        run: |
+          docker compose down
+          docker compose up -d --wait --wait-timeout 120
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 2 http://127.0.0.1:8000/tasks \
+            | grep -F '"CI persist me"'
+
+      - name: Container status and logs (on failure)
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs
+
+      - name: Tear down (CI test volume only)
+        if: always()
+        run: docker compose down -v

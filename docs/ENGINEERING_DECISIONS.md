@@ -38,16 +38,25 @@ The evidence referenced here (E1–E6, F1–F4) is in [`evidence/MIDTERM_EVIDENC
 ## CI (GitHub Actions)
 
 - **Goal:** An automatic quality gate on every PR to `main` and every push to `main`.
-- **Choice:** `.github/workflows/ci.yml` runs one job on `ubuntu-latest`. Steps: Checkout (`actions/checkout@v7`), Python 3.12 (`actions/setup-python@v7`, pip cache), install `requirements-dev.txt`, `ruff check .`, `pytest -v`, then `docker build` as a smoke check. The token is read-only (`permissions: contents: read`). Nothing is pushed to a registry.
+- **Choice:** `.github/workflows/ci.yml` has a main job, `build-and-test`, on `ubuntu-latest`. Steps: Checkout (`actions/checkout@v7`), Python 3.12 (`actions/setup-python@v7`, pip cache), install `requirements-dev.txt`, `ruff check .`, `pytest -v`, then `docker build` as a smoke check. The token is read-only (`permissions: contents: read`). Nothing is pushed to a registry.
+  A second job, `container-smoke`, was added later on branch `ci/container-smoke`. It runs only after `build-and-test` is green. It:
+  - writes a `.env` from `.env.example` with a random password, so no secret is in the repo;
+  - starts the real stack with `docker compose up -d --build --wait`;
+  - checks `GET /health`, `POST /tasks` and `GET /tasks` against PostgreSQL;
+  - runs `docker compose down` (no `-v`) and `up` again, then checks that the task is still there;
+  - prints `docker compose ps -a` and the logs if anything fails, and always removes its own test volume.
 - **Reason:**
   - The steps run cheapest-first (lint → tests → image build), so failures show up early.
   - The Docker build step catches Dockerfile errors that unit tests cannot see (F2).
   - CI runs the same commands developers run locally, so a red CI can be reproduced.
 - **Risk:**
-  - CI only *builds* the image and never *runs* it, so a broken `CMD` (F3) is still green.
+  - Before `container-smoke`, CI only *built* the image and never *ran* it, so a broken `CMD` (F3) or a wrong database host (F4) stayed green. The new job closes that gap. It costs about a minute per run. It also pulls `postgres:16` from Docker Hub, so a Docker Hub outage can turn it red without any code problem.
   - Pushes to feature branches without a PR don't trigger CI.
   - CI uses Python 3.12 while local development used 3.13, so a version-specific problem could pass locally and fail in CI.
 - **Verification:** PR #1 run is green. The F1 run goes red at **Tests (pytest)** and the F2 run at **Docker build smoke check** (E3). The fix commits turn them green (E4).
+  The `container-smoke` steps were first run locally on a clean copy of `main`, in a separate Compose project, and passed.
+  - With the F3 break, `docker compose up --wait` itself fails: `container … api-1 exited (3)`.
+  - With the F4 break, `up --wait` passes, because the `api` service has no healthcheck and is briefly "running". The health step then fails after its retries, with `api Exited (3)`.
 - **Best practice:** Least-privilege token, pinned major versions of actions, dependency caching, and the CI check marked as *required* before merge.
 
 ## Dockerfile

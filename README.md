@@ -104,7 +104,10 @@ curl -i http://127.0.0.1:8000/tasks     # task is still there
 
 `.github/workflows/ci.yml` runs on every pull request to `main` and every push to `main`:
 checkout → Python 3.12 → `pip install -r requirements-dev.txt` → `ruff check .` → `pytest -v` →
-`docker build`. Results are in the **Actions** tab and on each PR. CI does not run on a branch
+`docker build`. When that job is green, a second job, `container-smoke`, starts the real Compose stack
+(API + PostgreSQL), checks `/health`, `POST` and `GET /tasks`, and checks that the task is still there
+after `docker compose down` / `up`. So a container that builds but cannot start, or cannot reach the
+database, makes CI red. Results are in the **Actions** tab and on each PR. CI does not run on a branch
 until a PR to `main` is open.
 
 ## 7. Team workflow
