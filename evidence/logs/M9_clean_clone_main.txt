@@ -1,0 +1,183 @@
+
+[2026-12-21 01:55:55] AmaraHosen:m9$ git clone https://github.com/baselamara11/task-api-midterm.git task-api-m9
+Cloning into 'task-api-m9'...
+
+[2026-12-21 01:55:56] AmaraHosen:task-api-m9$ git log --oneline -1
+48a7e0b Merge pull request #6 from baselamara11/docs/evidence-e1
+
+[2026-12-21 01:55:56] AmaraHosen:task-api-m9$ py -3.13 -m venv .venv
+
+[2026-12-21 01:56:02] AmaraHosen:task-api-m9$ .venv/Scripts/python.exe -m pip install -q --disable-pip-version-check -r requirements-dev.txt
+
+[2026-12-21 01:56:25] AmaraHosen:task-api-m9$ .venv/Scripts/python.exe -m pytest -v -p no:cacheprovider
+============================= test session starts =============================
+platform win32 -- Python 3.13.12, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\house\AppData\Local\Temp\claude\s\041621775356\scratchpad\m9\task-api-m9\.venv\Scripts\python.exe
+rootdir: C:\Users\house\AppData\Local\Temp\claude\s\041621775356\scratchpad\m9\task-api-m9
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 16 items
+
+tests/test_smoke.py::test_health PASSED                                  [  6%]
+tests/test_smoke.py::test_initial_tasks_empty PASSED                     [ 12%]
+tests/test_tasks_api.py::test_create_task_starts_as_todo PASSED          [ 18%]
+tests/test_tasks_api.py::test_created_task_is_listed_in_id_order PASSED  [ 25%]
+tests/test_tasks_api.py::test_create_task_with_invalid_title_returns_422[empty-title] PASSED [ 31%]
+tests/test_tasks_api.py::test_create_task_with_invalid_title_returns_422[title-121-chars] PASSED [ 37%]
+tests/test_tasks_api.py::test_create_task_with_invalid_title_returns_422[missing-title] PASSED [ 43%]
+tests/test_tasks_api.py::test_create_task_accepts_title_of_exactly_120_chars PASSED [ 50%]
+tests/test_tasks_api.py::test_patch_task_status_to_done PASSED           [ 56%]
+tests/test_tasks_api.py::test_patch_task_through_full_status_lifecycle PASSED [ 62%]
+tests/test_tasks_api.py::test_patch_task_without_status_returns_422 PASSED [ 68%]
+tests/test_tasks_api.py::test_patch_task_with_invalid_status_returns_422 PASSED [ 75%]
+tests/test_tasks_api.py::test_patch_unknown_task_returns_404 PASSED      [ 81%]
+tests/test_tasks_api.py::test_delete_unknown_task_returns_404 PASSED     [ 87%]
+tests/test_tasks_api.py::test_delete_task_returns_204_and_removes_it PASSED [ 93%]
+tests/test_tasks_api.py::test_delete_removes_only_the_target_task PASSED [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\house\AppData\Local\Temp\claude\s\041621775356\scratchpad\m9\task-api-m9\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 16 passed, 1 warning in 0.32s ========================
+
+[2026-12-21 01:56:27] AmaraHosen:task-api-m9$ .venv/Scripts/python.exe -m ruff check .
+All checks passed!
+
+[2026-12-21 01:56:28] AmaraHosen:task-api-m9$ docker build -q -t task-api:m9 .
+sha256:b851cf7ac5ca540b4dce2cedbdbf868e2cf6c969aceb0b66001434336a0ee213
+
+[2026-12-21 01:56:30] AmaraHosen:task-api-m9$ cp .env.example .env
+
+[2026-12-21 01:56:30] (POSTGRES_PASSWORD in .env set to a random value, not shown)
+
+[2026-12-21 01:56:30] AmaraHosen:task-api-m9$ git check-ignore .env
+.env
+
+[2026-12-21 01:56:30] AmaraHosen:task-api-m9$ docker compose --progress quiet up -d --build
+
+[2026-12-21 01:56:52] AmaraHosen:task-api-m9$ docker compose ps
+NAME                IMAGE              COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+task-api-m9-api-1   task-api:compose   "uvicorn app.main:ap…"   api       8 seconds ago   Up 2 seconds             0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+task-api-m9-db-1    postgres:16        "docker-entrypoint.s…"   db        8 seconds ago   Up 7 seconds (healthy)   5432/tcp
+
+[2026-12-21 01:56:53] AmaraHosen:task-api-m9$ curl -i -s -w '\n' -X POST http://127.0.0.1:8000/tasks -H 'Content-Type: application/json' -d '{"title":"Persist me (M9 on main)"}'
+HTTP/1.1 201 Created
+date: Sun, 20 Dec 2026 23:56:53 GMT
+server: uvicorn
+content-length: 58
+content-type: application/json
+
+{"id":1,"title":"Persist me (M9 on main)","status":"todo"}
+
+[2026-12-21 01:56:53] AmaraHosen:task-api-m9$ curl -i -s -w '\n' http://127.0.0.1:8000/tasks
+HTTP/1.1 200 OK
+date: Sun, 20 Dec 2026 23:56:53 GMT
+server: uvicorn
+content-length: 60
+content-type: application/json
+
+[{"id":1,"title":"Persist me (M9 on main)","status":"todo"}]
+
+[2026-12-21 01:56:53] AmaraHosen:task-api-m9$ docker compose down
+ Container task-api-m9-api-1 Stopping 
+ Container task-api-m9-api-1 Stopped 
+ Container task-api-m9-api-1 Removing 
+ Container task-api-m9-api-1 Removed 
+ Container task-api-m9-db-1 Stopping 
+ Container task-api-m9-db-1 Stopped 
+ Container task-api-m9-db-1 Removing 
+ Container task-api-m9-db-1 Removed 
+ Network task-api-m9_default Removing 
+ Network task-api-m9_default Removed 
+
+[2026-12-21 01:56:54] AmaraHosen:task-api-m9$ docker volume ls --filter name=task-api-m9_pgdata
+DRIVER    VOLUME NAME
+local     task-api-m9_pgdata
+
+[2026-12-21 01:56:55] AmaraHosen:task-api-m9$ docker compose up -d
+ Image task-api:compose Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 634B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 897B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 287B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+#5 resolve docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 586B done
+#6 DONE 0.0s
+
+#7 [5/6] COPY app/ ./app/
+#7 CACHED
+
+#8 [4/6] RUN pip install --no-cache-dir -r requirements.txt
+#8 CACHED
+
+#9 [2/6] WORKDIR /app
+#9 CACHED
+
+#10 [3/6] COPY requirements.txt .
+#10 CACHED
+
+#11 [6/6] RUN useradd --create-home --uid 10001 appuser     && mkdir -p /app/data     && chown appuser:appuser /app/data
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:78aaed61fc203c25b56c3571d6401cf0f40d00ff523aaa77eb7098c1458f21bf done
+#12 exporting config sha256:66005032b379123abaef25a6e1f3a36ba1353e7e7946489638c1484d7b7beef3 done
+#12 exporting attestation manifest sha256:b533b21ef47d0e0c41396ba43d507c50bbc21befb6c0d93bbb37ab9435c3782c 0.0s done
+#12 exporting manifest list sha256:86480371c6cc7140ea6f813f957b084101389d6f67d7e336b0b87ae80a98c23c 0.0s done
+#12 naming to docker.io/library/task-api:compose done
+#12 unpacking to docker.io/library/task-api:compose done
+#12 DONE 0.1s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image task-api:compose Built 
+ Network task-api-m9_default Creating 
+ Network task-api-m9_default Creating 
+ Network task-api-m9_default Created 
+ Network task-api-m9_default Created 
+ Container task-api-m9-db-1 Creating 
+ Container task-api-m9-db-1 Created 
+ Container task-api-m9-api-1 Creating 
+ Container task-api-m9-api-1 Created 
+ Container task-api-m9-db-1 Starting 
+ Container task-api-m9-db-1 Started 
+ Container task-api-m9-db-1 Waiting 
+ Container task-api-m9-db-1 Healthy 
+ Container task-api-m9-api-1 Starting 
+ Container task-api-m9-api-1 Started 
+
+[2026-12-21 01:57:04] AmaraHosen:task-api-m9$ docker compose ps
+NAME                IMAGE              COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+task-api-m9-api-1   task-api:compose   "uvicorn app.main:ap…"   api       8 seconds ago   Up 2 seconds             0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+task-api-m9-db-1    postgres:16        "docker-entrypoint.s…"   db        8 seconds ago   Up 7 seconds (healthy)   5432/tcp
+
+[2026-12-21 01:57:04] AmaraHosen:task-api-m9$ curl -i -s -w '\n' http://127.0.0.1:8000/tasks
+HTTP/1.1 200 OK
+date: Sun, 20 Dec 2026 23:57:03 GMT
+server: uvicorn
+content-length: 60
+content-type: application/json
+
+[{"id":1,"title":"Persist me (M9 on main)","status":"todo"}]
