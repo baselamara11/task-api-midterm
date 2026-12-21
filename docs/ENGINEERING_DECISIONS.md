@@ -8,9 +8,20 @@ The evidence referenced here (E1–E6, F1–F4) is in [`evidence/MIDTERM_EVIDENC
 - **Goal:** Every change reaches `main` only through a reviewed Pull Request with green CI, and the history stays usable as evidence.
 - **Choice:** One branch per change (`feature/api-tests`, `feature/compose-postgres`) and separate `experiment/*` branches for F1/F2. PRs target `main`. The author never approves or merges their own PR: the partner reviews, comments and merges. F1/F2 are opened as **Draft** PRs and never merged. No force-push. Commits use the GitHub no-reply e-mail.
 - **Reason:** `main` stays releasable. A second person reads every diff. The PR page records the discussion, the CI result and who merged, which is exactly what E1 has to show.
-- **Risk:** A direct push or self-merge to `main` skips review. Merging a red experiment PR would break `main`. A force-push can erase the evidence.
-- **Verification:** On each PR page the author differs from the merger, there is a real review comment, and the checks are green before the merge (E1).
-- **Best practice:** Small, focused PRs. Review comments that ask or suggest something concrete (not just "LGTM"). Branch protection on `main` that requires a PR, one approval and the `CI` check.
+- **Risk:**
+  - A direct push or self-merge to `main` skips review. Merging a red experiment PR would break `main`. A force-push can erase the evidence.
+  - Until #13 the rule was only a convention, and **it was broken**. #1, #4, #5, #8 and #9 were merged by the partner after green CI but without a review. #12 and #13 were merged by their own author, without a review. Nothing technical stopped either.
+- **Verification:**
+  - Every merge happened after green CI, and no history was rewritten.
+  - Only #6, #7 and #11 (author AmaraHosen, reviewer and merger baselamara11) had a review and an approval before the merge. #11 also had a change request first.
+  - E1 lists every PR with its author, reviewer and merger, including the unreviewed ones.
+  - After #13, branch protection was turned on for `main`:
+    - a PR with **1 approving review** is required, and stale approvals are dismissed on new commits;
+    - **`build-and-test` and `container-smoke` must pass**;
+    - no force-push or deletion is allowed;
+    - the rules **apply to admins too**.
+  - `gh api repos/baselamara11/task-api-midterm/branches/main/protection` shows the rules. A new PR shows "Review required" until the other student approves it. Since only two people have write access, a self-merge is no longer possible.
+- **Best practice:** Small, focused PRs. Review comments that ask or suggest something concrete (not just "LGTM"). Branch protection on `main` that requires a PR, one approval and the CI checks. Turn it on at the start, not after the rule has been broken.
 
 ## Testing (pytest) and Lint (Ruff)
 
@@ -45,6 +56,8 @@ The evidence referenced here (E1–E6, F1–F4) is in [`evidence/MIDTERM_EVIDENC
   - checks `GET /health`, `POST /tasks` and `GET /tasks` against PostgreSQL;
   - runs `docker compose down` (no `-v`) and `up` again, then checks that the task is still there;
   - prints `docker compose ps -a` and the logs if anything fails, and always removes its own test volume.
+
+  Both jobs have `timeout-minutes: 10` (PR #12), because the default is 360 minutes and a normal run takes under a minute. Both jobs are required checks for merging into `main` (see Git / Review).
 - **Reason:**
   - The steps run cheapest-first (lint → tests → image build), so failures show up early.
   - The Docker build step catches Dockerfile errors that unit tests cannot see (F2).
@@ -57,7 +70,7 @@ The evidence referenced here (E1–E6, F1–F4) is in [`evidence/MIDTERM_EVIDENC
   The `container-smoke` steps were first run locally on a clean copy of `main`, in a separate Compose project, and passed.
   - With the F3 break, `docker compose up --wait` itself fails: `container … api-1 exited (3)`.
   - With the F4 break, `up --wait` at first passed, because the `api` service had no healthcheck and was briefly "running"; only the health step failed, after its retries, with `api Exited (3)`. The `api` service now has a healthcheck on `/health` (PR #11), so with F4 `docker compose up --wait` itself fails: `container … api-1 exited (3)`, exit 1 (checked locally).
-- **Best practice:** Least-privilege token, pinned major versions of actions, dependency caching, and the CI check marked as *required* before merge.
+- **Best practice:** Least-privilege token, pinned major versions of actions, dependency caching, job timeouts, and the CI checks marked as *required* before merge. That last one is turned on for `main`.
 
 ## Dockerfile
 
@@ -96,8 +109,9 @@ The evidence referenced here (E1–E6, F1–F4) is in [`evidence/MIDTERM_EVIDENC
 - **Risk:**
   - With host `localhost` (or a typo like `dbx`), the API fails at startup and the container exits (F4).
   - `depends_on` only orders *startup*. If the database restarts later, the API is not restarted automatically.
+  - The `api` healthcheck (PR #11) proves only that **startup** worked. `/health` does not query the database. If `db` stops after startup, `api` stays `(healthy)`, `/health` returns 200 and `/tasks` returns 500. This was checked in the PR #11 review. Plain Compose also does not restart an unhealthy container. A readiness check that runs `SELECT 1` would catch this, at the cost of a DB query on every check.
   - A missing `.env` stops `docker compose up`, which is intended.
-- **Verification:** `docker compose ps` shows `db` as `(healthy)`. `POST /tasks` and `GET /tasks` work through PostgreSQL. F4 logs show `connection to server at "127.0.0.1", port 5432 failed: Connection refused`, and the fix restores 201/200 (E6).
+- **Verification:** `docker compose ps` shows `db` as `(healthy)`, and since PR #11 `api` as well. `POST /tasks` and `GET /tasks` work through PostgreSQL. F4 logs show `connection to server at "127.0.0.1", port 5432 failed: Connection refused`, and the fix restores 201/200 (E6).
 - **Best practice:** Use service names, never `localhost`, between containers. Add healthchecks and readiness conditions. Configure through environment variables. Keep no secrets in `compose.yaml`.
 
 ## PostgreSQL

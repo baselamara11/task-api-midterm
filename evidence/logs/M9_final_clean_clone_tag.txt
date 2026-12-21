@@ -1,0 +1,131 @@
+# M9 final re-check: clean clone of tag midterm-v2 into an empty folder, then only the README steps. Windows 11 + Git Bash, Docker Desktop. Compose project = folder name, so the normal stack is untouched.
+
+[2026-12-21 15:31:43] baselamara11:m9final$ git clone -q --branch midterm-v2 https://github.com/baselamara11/task-api-midterm.git task-api-m9-final 2>&1 | grep -v -E 'detached|advice|switch|^$|git (switch|checkout)|Or undo|If you want|changes and commit|state without|experimental|Turn off|^ *git' || true
+(exit 0)
+
+[2026-12-21 15:31:44] baselamara11:task-api-m9-final$ git log --oneline -1
+bf1f0ae Merge pull request #13 from baselamara11/docs/ai-usage-final
+(exit 0)
+
+[2026-12-21 15:31:44] baselamara11:task-api-m9-final$ git ls-remote --tags origin midterm-v2
+bf1f0ae34db8ee97c3e46456c182e834a1d7de2e	refs/tags/midterm-v2
+(exit 0)
+
+[2026-12-21 15:31:44] baselamara11:task-api-m9-final$ ls -a | tr '\n' ' '
+. .. .dockerignore .env.example .git .github .gitignore AI_USAGE.md Dockerfile README.md app compose.yaml data docs evidence pyproject.toml requirements-dev.txt requirements.txt tests (exit 0)
+
+[2026-12-21 15:31:45] baselamara11:task-api-m9-final$ py -3 -m venv .venv
+(exit 0)
+
+[2026-12-21 15:31:55] baselamara11:task-api-m9-final$ .venv/Scripts/python.exe -m pip install -q --disable-pip-version-check -r requirements-dev.txt
+(exit 0)
+
+[2026-12-21 15:32:43] baselamara11:task-api-m9-final$ .venv/Scripts/python.exe -m pytest -v -p no:cacheprovider
+============================= test session starts =============================
+platform win32 -- Python 3.13.0, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\user\AppData\Local\Temp\claude\s\131873267296\scratchpad\m9final\task-api-m9-final\.venv\Scripts\python.exe
+rootdir: C:\Users\user\AppData\Local\Temp\claude\s\131873267296\scratchpad\m9final\task-api-m9-final
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 16 items
+
+tests/test_smoke.py::test_health PASSED                                  [  6%]
+tests/test_smoke.py::test_initial_tasks_empty PASSED                     [ 12%]
+tests/test_tasks_api.py::test_create_task_starts_as_todo PASSED          [ 18%]
+tests/test_tasks_api.py::test_created_task_is_listed_in_id_order PASSED  [ 25%]
+tests/test_tasks_api.py::test_create_task_with_invalid_title_returns_422[empty-title] PASSED [ 31%]
+tests/test_tasks_api.py::test_create_task_with_invalid_title_returns_422[title-121-chars] PASSED [ 37%]
+tests/test_tasks_api.py::test_create_task_with_invalid_title_returns_422[missing-title] PASSED [ 43%]
+tests/test_tasks_api.py::test_create_task_accepts_title_of_exactly_120_chars PASSED [ 50%]
+tests/test_tasks_api.py::test_patch_task_status_to_done PASSED           [ 56%]
+tests/test_tasks_api.py::test_patch_task_through_full_status_lifecycle PASSED [ 62%]
+tests/test_tasks_api.py::test_patch_task_without_status_returns_422 PASSED [ 68%]
+tests/test_tasks_api.py::test_patch_task_with_invalid_status_returns_422 PASSED [ 75%]
+tests/test_tasks_api.py::test_patch_unknown_task_returns_404 PASSED      [ 81%]
+tests/test_tasks_api.py::test_delete_unknown_task_returns_404 PASSED     [ 87%]
+tests/test_tasks_api.py::test_delete_task_returns_204_and_removes_it PASSED [ 93%]
+tests/test_tasks_api.py::test_delete_removes_only_the_target_task PASSED [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\user\AppData\Local\Temp\claude\s\131873267296\scratchpad\m9final\task-api-m9-final\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 16 passed, 1 warning in 0.31s ========================
+(exit 0)
+
+[2026-12-21 15:32:46] baselamara11:task-api-m9-final$ .venv/Scripts/python.exe -m ruff check .
+All checks passed!
+(exit 0)
+
+[2026-12-21 15:32:47] baselamara11:task-api-m9-final$ docker build -q -t task-api:m9-final .
+sha256:dacadb029bb388456931ee5275bfc71865f582ab4f0e86dd79bf458b7b24d439
+(exit 0)
+
+# Compose: .env from the template with a random password (the value is never printed).
+
+[2026-12-21 15:32:49] baselamara11:task-api-m9-final$ cp .env.example .env
+(exit 0)
+
+[2026-12-21 15:32:49] baselamara11:task-api-m9-final$ sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
+(exit 0)
+
+[2026-12-21 15:32:49] baselamara11:task-api-m9-final$ grep -c '^POSTGRES_PASSWORD=change-me' .env || true
+0
+(exit 0)
+
+[2026-12-21 15:32:49] baselamara11:task-api-m9-final$ docker compose up -d --build --wait --wait-timeout 120 2>&1 | grep -E 'Container .*(Healthy|exited)|Volume|exited \('
+ Volume task-api-m9-final_pgdata Creating 
+ Volume task-api-m9-final_pgdata Created 
+ Container task-api-m9-final-db-1 Healthy 
+ Container task-api-m9-final-db-1 Healthy 
+ Container task-api-m9-final-api-1 Healthy 
+(exit 0)
+
+[2026-12-21 15:33:02] baselamara11:task-api-m9-final$ docker compose ps --format 'table {{.Service}}\t{{.Status}}'
+SERVICE   STATUS
+api       Up 6 seconds (healthy)
+db        Up 11 seconds (healthy)
+(exit 0)
+
+[2026-12-21 15:33:02] baselamara11:task-api-m9-final$ curl -sS -w '\n' http://127.0.0.1:8000/health
+{"status":"ok"}
+(exit 0)
+
+[2026-12-21 15:33:02] baselamara11:task-api-m9-final$ curl -sS -w '\n' -X POST http://127.0.0.1:8000/tasks -H 'Content-Type: application/json' -d '{"title":"M9 final persist me"}'
+{"id":1,"title":"M9 final persist me","status":"todo"}
+(exit 0)
+
+[2026-12-21 15:33:02] baselamara11:task-api-m9-final$ curl -sS -w '\n' http://127.0.0.1:8000/tasks
+[{"id":1,"title":"M9 final persist me","status":"todo"}]
+(exit 0)
+
+# Persistence: down WITHOUT -v keeps the named volume.
+
+[2026-12-21 15:33:03] baselamara11:task-api-m9-final$ docker compose down 2>&1 | grep -E 'Container .*Removed|Volume' || true
+ Container task-api-m9-final-api-1 Removed 
+ Container task-api-m9-final-db-1 Removed 
+(exit 0)
+
+[2026-12-21 15:33:04] baselamara11:task-api-m9-final$ docker compose up -d --wait --wait-timeout 120 2>&1 | grep -E 'Container .*Healthy|exited \('
+ Container task-api-m9-final-db-1 Healthy 
+ Container task-api-m9-final-db-1 Healthy 
+ Container task-api-m9-final-api-1 Healthy 
+(exit 0)
+
+[2026-12-21 15:33:17] baselamara11:task-api-m9-final$ curl -sS -w '\n' http://127.0.0.1:8000/tasks
+[{"id":1,"title":"M9 final persist me","status":"todo"}]
+(exit 0)
+
+# Cleanup of this test project only.
+
+[2026-12-21 15:33:17] baselamara11:task-api-m9-final$ docker compose down -v 2>&1 | grep -E 'Volume' || true
+ Volume task-api-m9-final_pgdata Removing 
+ Volume task-api-m9-final_pgdata Removed 
+(exit 0)
+
+[2026-12-21 15:33:19] baselamara11:task-api-m9-final$ docker image rm -f task-api:m9-final >/dev/null && echo removed task-api:m9-final
+removed task-api:m9-final
+(exit 0)
+

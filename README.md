@@ -116,6 +116,9 @@ Branch → commit → push → PR to `main` → partner reviews (comment) → gr
 and merges. Nobody approves or merges their own PR. No force-push. Failure experiments (F1, F2)
 live on `experiment/*` branches as Draft PRs and are never merged.
 
+Branch protection on `main` enforces this: a PR needs 1 approval from the other student and green
+`build-and-test` + `container-smoke`, and the rule applies to admins too.
+
 ## Troubleshooting
 
 | Symptom | Cause / fix |
