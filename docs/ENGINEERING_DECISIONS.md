@@ -109,7 +109,12 @@ The evidence referenced here (E1–E6, F1–F4) is in [`evidence/MIDTERM_EVIDENC
 - **Risk:**
   - With host `localhost` (or a typo like `dbx`), the API fails at startup and the container exits (F4).
   - `depends_on` only orders *startup*. If the database restarts later, the API is not restarted automatically.
-  - The `api` healthcheck (PR #11) proves only that **startup** worked. `/health` does not query the database. If `db` stops after startup, `api` stays `(healthy)`, `/health` returns 200 and `/tasks` returns 500. This was checked in the PR #11 review. Plain Compose also does not restart an unhealthy container. A readiness check that runs `SELECT 1` would catch this, at the cost of a DB query on every check.
+  - The `api` healthcheck (PR #11) proves only that **startup** worked. `/health` does not query the database. If `db` stops after startup, `api` stays `(healthy)`, `/health` returns 200 and `/tasks` returns 500. This was checked in the PR #11 review. Plain Compose also does not restart an unhealthy container.
+    **Decision (asked in AmaraHosen's review of #14):** keep `/health` as it is.
+    - `docs/API_SPEC.md` defines `/health` as liveness that "does **not** test PostgreSQL connectivity", and `tests/test_smoke.py` checks its exact response.
+    - A liveness check should not depend on the database. During a DB outage, an orchestrator would restart API containers that are fine, and a restart cannot fix the database.
+    - DB connectivity is checked elsewhere: at startup by `create_all`, so a wrong host never becomes healthy (F4), and on every PR by `container-smoke` (`POST`/`GET /tasks` against PostgreSQL, plus persistence).
+    - The future improvement is a **separate** readiness endpoint, for example `/ready` that runs `SELECT 1` and returns 503 on failure, used by the Compose healthcheck. It would not change `/health`.
   - A missing `.env` stops `docker compose up`, which is intended.
 - **Verification:** `docker compose ps` shows `db` as `(healthy)`, and since PR #11 `api` as well. `POST /tasks` and `GET /tasks` work through PostgreSQL. F4 logs show `connection to server at "127.0.0.1", port 5432 failed: Connection refused`, and the fix restores 201/200 (E6).
 - **Best practice:** Use service names, never `localhost`, between containers. Add healthchecks and readiness conditions. Configure through environment variables. Keep no secrets in `compose.yaml`.
