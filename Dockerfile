@@ -23,4 +23,4 @@ USER appuser
 EXPOSE 8000
 
 # Listen on 0.0.0.0 so the port published with -p 8000:8000 is reachable from the host.
-CMD ["uvicorn", "app.mainx:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
