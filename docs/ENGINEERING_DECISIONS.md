@@ -56,7 +56,7 @@ The evidence referenced here (E1–E6, F1–F4) is in [`evidence/MIDTERM_EVIDENC
 - **Verification:** PR #1 run is green. The F1 run goes red at **Tests (pytest)** and the F2 run at **Docker build smoke check** (E3). The fix commits turn them green (E4).
   The `container-smoke` steps were first run locally on a clean copy of `main`, in a separate Compose project, and passed.
   - With the F3 break, `docker compose up --wait` itself fails: `container … api-1 exited (3)`.
-  - With the F4 break, `up --wait` passes, because the `api` service has no healthcheck and is briefly "running". The health step then fails after its retries, with `api Exited (3)`.
+  - With the F4 break, `up --wait` at first passed, because the `api` service had no healthcheck and was briefly "running"; only the health step failed, after its retries, with `api Exited (3)`. The `api` service now has a healthcheck on `/health` (PR #11), so with F4 `docker compose up --wait` itself fails: `container … api-1 exited (3)`, exit 1 (checked locally).
 - **Best practice:** Least-privilege token, pinned major versions of actions, dependency caching, and the CI check marked as *required* before merge.
 
 ## Dockerfile
