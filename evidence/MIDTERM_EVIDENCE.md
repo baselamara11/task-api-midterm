@@ -117,6 +117,16 @@ container hctest-api-1 exited (3)
 (exit 1)
 ```
 
+**Final state at submission** (added by baselamara11, 2026-12-21; the entries above are AmaraHosen's and are left unchanged)
+
+AmaraHosen wrote the PR #7–#11 entries above before PR #11 was merged. Three of their statements describe that moment: the PR #11 placeholder, "#11 is open … waiting for baselamara11's review", and "the `timeout-minutes` suggestion is still open". The final state:
+
+- **PR #11** (author AmaraHosen): baselamara11 posted CHANGES_REQUESTED at 12:40:22 UTC. It crossed with `b544932`, which AmaraHosen had pushed at 12:39:18. baselamara11 approved at 12:53:49 UTC and merged at **12:54:03 UTC** as `7d5182c`. CI #24 on the PR head ([50802541628](https://github.com/baselamara11/task-api-midterm/actions/runs/50802541628)) and CI #26 on `main` ([50805059721](https://github.com/baselamara11/task-api-midterm/actions/runs/50805059721)) are green in both jobs.
+- **PR [#12](https://github.com/baselamara11/task-api-midterm/pull/12)** (author baselamara11, `timeout-minutes: 10` on both jobs, AmaraHosen's suggestion on #9): merged 13:06:58 UTC as `8faf808` by **baselamara11, the author: a self-merge with no review**. CI on the PR ([50802890681](https://github.com/baselamara11/task-api-midterm/actions/runs/50802890681)) and CI #28 on `main` ([50807310823](https://github.com/baselamara11/task-api-midterm/actions/runs/50807310823)) are green in both jobs.
+- **PR [#13](https://github.com/baselamara11/task-api-midterm/pull/13)** (author baselamara11): baselamara11's section of `AI_USAGE.md` and this note. Merged by **baselamara11, the author: a self-merge with no review**, after both jobs were green. Its merge commit is the final `main` commit.
+- **Why #12 and #13 were self-merged:** to finalize the submission without waiting for the partner's review. Both are CI-config and documentation changes, and both had green `build-and-test` and `container-smoke` before the merge. **Neither counts as a reviewed PR.**
+- **Tag:** `midterm-v2` was moved from `44aa105` (after PR #8) to the final `main` commit, the merge commit of #13. The remote tag was deleted and pushed again; no commit was changed and nothing was force-pushed. Check with `git ls-remote --tags origin midterm-v2`.
+
 ## E2 – Local tests and lint
 
 - **Date / Student:** 2026-12-20 22:00 / baselamara11 (branch `feature/api-tests`)
